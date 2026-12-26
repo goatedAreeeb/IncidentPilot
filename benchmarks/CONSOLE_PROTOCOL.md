@@ -1,0 +1,7 @@
+# HTTP parity check v1
+
+Use only the 20 validation replays in detection-v1. No fitting, threshold selection, human decisions or holdout access. This measures transport correctness and overhead on an existing development set, independently of the earlier detector comparison.
+
+1. Use a single local Uvicorn process and sequential HTTP requests. Open an independent session per run. First time the complete in-process replay plus investigation, then time HTTP replay submission, status polling and investigation through the final JSON response. Poll every 10 ms. Exclude server startup, session setup/teardown, comparison, browser rendering and subsequent citation reads. The real console polls at 90 ms. Do not treat these as browser latency measurements.
+2. Require the same stable replay ID, confirmed alert windows per service, full ranked report, tool states, runbooks and proposal scope. Normalize dates to UTC and exclude only the session-specific action ID from report comparison. For an alert-free run expect no incident, no job and an abstention from the direct policy. Resolve each cited ID by HTTP and compare it with the source event. Fail the check on any mismatch, timeout, unexpected receipt or missing evidence.
+3. Save per-run measurements, config, code, corpus and split hashes, software and machine metadata. Use nearest-rank P50/P95 in milliseconds for both paths. Include the first run and disclose small sample size and fixed order. No public or production performance claims.

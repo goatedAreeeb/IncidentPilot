@@ -1,0 +1,40 @@
+# CPython 3.12. Windows environment recorded for the optional console.
+# uvloop is a conditional dependency of uvicorn[standard] on Linux.
+fastapi==0.111.0
+starlette==0.37.2
+anyio==4.13.0
+idna==3.13
+pydantic==2.13.4
+annotated-types==0.7.0
+pydantic-core==2.46.4
+typing-extensions==4.15.0
+typing-inspection==0.4.2
+fastapi-cli==0.0.24
+typer==0.25.1
+click==8.3.3
+colorama==0.4.6
+shellingham==1.5.4
+rich==13.9.4
+markdown-it-py==4.2.0
+mdurl==0.1.2
+pygments==2.20.0
+annotated-doc==0.0.4
+uvicorn==0.30.1
+h11==0.16.0
+httptools==0.7.1
+python-dotenv==1.0.1
+pyyaml==6.0.3
+watchfiles==1.2.0
+websockets==16.0
+rich-toolkit==0.19.10
+httpx==0.28.1
+certifi==2026.4.22
+httpcore==1.0.9
+jinja2==3.1.6
+MarkupSafe==3.0.3
+python-multipart==0.0.9
+ujson==5.12.1
+orjson==3.11.9
+email-validator==2.3.0
+dnspython==2.8.0
+uvloop==0.21.0 ; sys_platform == "linux" and platform_python_implementation == "CPython"

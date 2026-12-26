@@ -1,0 +1,6 @@
+# CPython 3.12. The replay and offline demo use only the standard library.
+numpy==1.26.4
+scipy==1.17.1
+threadpoolctl==3.6.0
+joblib==1.5.3
+scikit-learn==1.5.0

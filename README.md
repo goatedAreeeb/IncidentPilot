@@ -1,0 +1,142 @@
+# IncidentPilot
+
+IncidentPilot replays a synthetic infrastructure incident and shows which service likely failed first, which callers were affected and which records support the diagnosis. It runs offline on CPython 3.12. The local MVP is implemented. Portfolio release and production use remain out of scope for this build.
+
+## Start the interactive console
+
+Use CPython 3.12 in PowerShell. For a fresh checkout, start in the directory that should contain the project. Install the optional console dependencies from an approved package index or local wheel cache.
+
+```powershell
+git clone https://github.com/goatedAreeeb/IncidentPilot.git
+Set-Location IncidentPilot
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-api.lock
+$env:PYTHONPATH = "$PWD\src"
+.\.venv\Scripts\python.exe -m incidentpilot serve
+```
+
+For an existing checkout with the dependencies installed in the active Python environment, run the following from its root.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+python -m incidentpilot serve
+```
+
+Open [the local console](http://127.0.0.1:8000/) on the same computer. Use `--port 8047` if port 8000 is occupied. Ctrl+C stops the server. The [offline demo](#run-the-offline-demo) works with the Python standard library alone.
+
+1. A new tab starts a synthetic database pool replay with seed 42. Select the API or database in the service map. Move along the timeline using Left, Right, Home or End. The first alert should appear at 02:10.
+2. Open a ranked hypothesis citation. Check the log, latency and caller records on its trace. Inspect the runbook version and tool outcomes. **Export JSON** saves this result without the access token.
+3. Set the tool limit to 1 and replay to inspect a partial result. Run the noisy control to check that it creates no incident. Use session history to return to the first report.
+4. **Review proposal** shows which service and window a simulated circuit would affect. Back makes no decision. Decline records a refusal. Approval computes the trade-off on a copy of the replay. No live system is connected.
+
+The console serves local assets and a [loopback API](docs/API_CONTRACT.md). It needs JavaScript and session storage. A session lasts until ended, server shutdown or 30 minutes of inactivity. It can hold eight replays and sixteen investigations. End the session to start fresh. The SQLite ledger retains decisions. Repeating a proposal within one session reuses the decision. Separate sessions and the CLI have independent action IDs. Keep the server on a trusted workstation.
+
+## Run the offline demo
+
+Run these commands from the project root in PowerShell. Skip the first line if the virtual environment already exists.
+
+```powershell
+python -m venv .venv
+$env:PYTHONPATH = "$PWD\src"
+.\.venv\Scripts\python.exe -m incidentpilot demo db-pool --seed 42
+```
+
+The command prints a JSON summary with absolute `dashboard` and `report` paths. Open the HTML file in your browser. For this exact demo the following command opens it on Windows.
+
+```powershell
+Invoke-Item .\artifacts\2689162af187ec1935c1f9c9fda70f27.html
+```
+
+The first confirmed alert is at 02:10 on the five-minute replay clock. Select a latency bar for service details. Compare the database's pool wait with the API and frontend dependency errors on the same trace. Follow a citation into the evidence table, then review the diagnostic passage and tool history. The score is a ranking heuristic. It does not represent a probability.
+
+Each terminal needs the `PYTHONPATH` setting. Run from this checkout because the application reads versioned configuration, runbooks and a report template from the repository. No environment file, API key, daemon or database setup is required.
+
+## Try other outcomes
+
+```powershell
+.\.venv\Scripts\python.exe -m incidentpilot demo cache-down --seed 7
+.\.venv\Scripts\python.exe -m incidentpilot demo upstream-timeout --seed 11
+.\.venv\Scripts\python.exe -m incidentpilot demo normal
+.\.venv\Scripts\python.exe -m incidentpilot demo noisy-normal
+.\.venv\Scripts\python.exe -m incidentpilot demo db-pool --max-steps 1
+.\.venv\Scripts\python.exe -m incidentpilot replay db-pool --seed 42
+```
+
+Use an unsigned 32-bit seed. The two controls should abstain. A single allowed step produces a partial report with the reason `step_limit`. The independent `replay` command writes 2,250 normalized records and a separate labelled evaluation manifest. Both commands finish automatically. Ctrl+C cancels a run. An exit code of zero means the report or artifact was generated. Read `status` to distinguish a complete diagnosis, a partial result and an abstention. Input or execution errors return a nonzero code.
+
+Ignored `artifacts/` holds the generated files. Same-input runs replace the corresponding outputs. No external telemetry enters the simulator. Never connect this demonstration to employer systems or feed it sensitive logs.
+
+### Optional decision
+
+Only complete reports on eligible dependencies include a proposal. It simulates opening a circuit for one ten-second window. The effect is to block all calls to that dependency, including successful ones. Review the service, tick and action ID in the summary. Nothing runs automatically.
+
+```powershell
+.\.venv\Scripts\python.exe -m incidentpilot decide db-pool --seed 42 --action-id 5bf5ae2a6eec82f720272128350fb98c --decision decline
+```
+
+Use `approve` in place of `decline` only when choosing to run the simulation. The first decision for an action is final in the local ledger. Repeating it returns the same receipt. A different choice fails. The audit database is `artifacts/decisions.sqlite3`. Retain it to preserve retry protection. No service state is modified.
+
+## Tests and experiments
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe benchmarks\evaluate_rca.py
+```
+
+The standard-library environment skips the optional model and console tests. For the full suite, install both dependency sets and use Node.js 20 or newer for the real JavaScript client test. The dashboard itself runs without Node.js. Ruff is for development checks.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-eval.lock -r requirements-api.lock ruff==0.15.7
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\ruff.exe check src tests benchmarks
+.\.venv\Scripts\ruff.exe format --check src tests benchmarks
+.\.venv\Scripts\python.exe -m incidentpilot evaluate --split validation
+.\.venv\Scripts\python.exe benchmarks\evaluate_console.py
+```
+
+See the [console experiment](experiments/CONSOLE.md) for the HTTP comparison, including how to reproduce its hashes. See the [detector experiment](experiments/LOCAL_MVP.md) for the frozen held-out command, exact revisions, resource measurements, false alarms and limitations. Validation and holdout use disjoint whole runs. Keep the final research suite separate. The [test plan](docs/EVALUATION_AND_TEST_PLAN.md) maps requirements to tests.
+
+### Verified locally on Windows 11 and CPython 3.12.8
+
+| Check | Observed result |
+| --- | --- |
+| Standard-library virtual environment | 24 passed, 14 optional tests skipped. Seed 42 also reproduced the original CLI action ID with the installed interpreter. |
+| Installed evaluation and console packages, Node.js 20.20.2 | 38 tests passed. Ruff lint, format and JavaScript syntax checks passed. |
+| Clean source copy using installed packages | 38 tests passed without previous artifacts. The CLI demo, benchmark hashes, standalone server health, readiness and console files were verified. |
+| Loopback HTTP comparison | Two passes over 20 validation replays matched Python output including 132 source citations per pass. |
+| Held-out development detector comparison | 20 synthetic runs, 12 incidents and 8 controls. Both detectors caught 12/12. Threshold had 0 false alarms and Isolation Forest had 3. |
+| RCA validation | Both variants ranked the injected service first in 12/12 faults. Both abstained on all 8 controls. No measured ranking gain from the graph bonus. |
+
+An offline pip dry run verified all 42 applicable dependency pins against the installed Windows environment. Ruff 0.15.7 ran as a separate executable. Its wheel was unavailable offline. Fresh installation of the optional packages and hosted CI remain unverified. The package index was unreachable. The JavaScript client and HTTP tests ran against a local server. The browser could not reach that server here, so visual and keyboard review are still pending. Docker Compose configuration validated, but the engine was unavailable for execution.
+
+## Scope and design
+
+The simulator models a frontend, API, database, cache and upstream dependency in one Python process. A fixed threshold detects sustained symptoms. A bounded investigation ranks services, verifies telemetry references and retrieves a versioned runbook using BM25 and sparse TF-IDF vectors. The command-line report is a static snapshot. The optional interactive dashboard uses FastAPI, a bounded in-memory job queue and the same evidence checks. Live monitoring, production remediation, external models and multi-user authentication are out of scope. Fault signatures are intentionally simple, so the results cannot predict performance on real outages.
+
+See the [accepted local design](docs/LOCAL_ARCHITECTURE.md), [roadmap](docs/ROADMAP_AND_BACKLOG.md), [operations guide](docs/DEPLOYMENT_AND_OPERATIONS.md) and [release checklist](docs/RELEASE_CHECKLIST.md). The original blueprint describes longer-term work.
+
+## Development
+
+The project repository is [goatedAreeeb/IncidentPilot](https://github.com/goatedAreeeb/IncidentPilot). See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and [AGENTS.md](AGENTS.md) for project guardrails.
+
+## Documentation index
+
+- [`PROJECT_BLUEPRINT.md`](docs/PROJECT_BLUEPRINT.md) — Research mission, core architecture, experiments and implementation gates
+- [`PRD.md`](docs/PRD.md) — Product requirements, scope, user journeys, acceptance and release scope
+- [`TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) — Architecture, component interfaces, data flow and failure semantics
+- [`DATA_AND_ML_SPEC.md`](docs/DATA_AND_ML_SPEC.md) — Datasets, schemas, split discipline, modeling and experiment protocol
+- [`API_CONTRACT.md`](docs/API_CONTRACT.md) — CLI and local HTTP interfaces, limits, errors and retry behavior
+- [`EVALUATION_AND_TEST_PLAN.md`](docs/EVALUATION_AND_TEST_PLAN.md) — Quantitative benchmark design, test strategy and traceability
+- [`SECURITY_AND_PRIVACY.md`](docs/SECURITY_AND_PRIVACY.md) — Threat model, safeguards, privacy, licensing and secure development
+- [`DEPLOYMENT_AND_OPERATIONS.md`](docs/DEPLOYMENT_AND_OPERATIONS.md) — Local deployment, observability, smoke tests and rollback
+- [`ROADMAP_AND_BACKLOG.md`](docs/ROADMAP_AND_BACKLOG.md) — Implementation milestones, deliverables and gate criteria
+- [`REPOSITORY_STRUCTURE.md`](docs/REPOSITORY_STRUCTURE.md) — Implemented source locations and proposed extensions
+- [`ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) — Accepted local decisions and proposed alternatives
+- [`RISK_REGISTER.md`](docs/RISK_REGISTER.md) — Project-specific risks, controls and ownership
+- [`RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) — Definition of done and release evidence
+- [`templates/EXPERIMENT_REPORT.md`](docs/templates/EXPERIMENT_REPORT.md) — Reproducible experiment report template
+- [`templates/ADR_TEMPLATE.md`](docs/templates/ADR_TEMPLATE.md) — Architecture decision record template
+
+## Attribution and license
+
+Confirm the appropriate code license before public release. Third-party data, tools and model weights have their own terms. Keep data and models outside Git unless redistribution is explicitly allowed. See the data and security specifications.

@@ -1,0 +1,235 @@
+{
+  "citations": 132,
+  "config_id": "9fa189ad2c3d526f2140abf8413af517ca1b549136c5992b856293a4c871e683",
+  "corpus_id": "f5f5f9ada7fd79ef24bbbcb71a5c105f89bad5212a85d3ee860fea87f9ac92ee",
+  "count": 20,
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "dataset": "stack-v1",
+  "direct_ms": {
+    "p50": 28.192,
+    "p95": 44.164
+  },
+  "experiment_id": "console-parity-v1",
+  "http_ms": {
+    "p50": 54.534,
+    "p95": 61.621
+  },
+  "logical_cpus": 16,
+  "packages": {
+    "fastapi": "0.111.0",
+    "httpx": "0.28.1",
+    "pydantic": "2.13.4",
+    "starlette": "0.37.2",
+    "uvicorn": "0.30.1"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.8",
+  "report_digest": "bf37394ebf89acf947ca0d31e995322ebefc5fd2eb13637e743edbc16947f576",
+  "runs": [
+    {
+      "citations": 0,
+      "direct_ms": 31.582,
+      "http_ms": 44.466,
+      "replay_id": "c35d193149101971bd1db752cf2bb070",
+      "report_sha256": "071714d7a9504891ea2e18ddd23cd9bc9136e006ed5d2fb16352211c10ea662a",
+      "scenario": "normal",
+      "seed": 201,
+      "status": "abstained"
+    },
+    {
+      "citations": 0,
+      "direct_ms": 26.669,
+      "http_ms": 45.26,
+      "replay_id": "2d8a66abb222e918c5df6b507d4262aa",
+      "report_sha256": "e4e634ae0f1806c15a8cc05f08f868eb9a394b4db34b7812e715dcf651e9c8e9",
+      "scenario": "normal",
+      "seed": 202,
+      "status": "abstained"
+    },
+    {
+      "citations": 0,
+      "direct_ms": 26.904,
+      "http_ms": 32.679,
+      "replay_id": "bc46c3e4b5ada64676b7427f63acb209",
+      "report_sha256": "842a55598976b684aec9c62d48f67c11bed10e7a056fc668733d4c05f8fbbd7d",
+      "scenario": "normal",
+      "seed": 203,
+      "status": "abstained"
+    },
+    {
+      "citations": 0,
+      "direct_ms": 27.296,
+      "http_ms": 47.804,
+      "replay_id": "9a3de85cc78124fe26ccb0aad36362d7",
+      "report_sha256": "a8f9bb03a6fb385ac2277061f62f9450e398389cde0c45123261ecfd44917d04",
+      "scenario": "normal",
+      "seed": 204,
+      "status": "abstained"
+    },
+    {
+      "citations": 0,
+      "direct_ms": 25.633,
+      "http_ms": 59.452,
+      "replay_id": "132f2eb5b95e1c58cd6c8e196bfc06df",
+      "report_sha256": "cc50915becf71c966f2ed1482a74591c04f3dc6c54202b5b533b6f7381d6814f",
+      "scenario": "noisy-normal",
+      "seed": 205,
+      "status": "abstained"
+    },
+    {
+      "citations": 0,
+      "direct_ms": 26.873,
+      "http_ms": 31.819,
+      "replay_id": "2a82a05f988582f6937a53214713dc3f",
+      "report_sha256": "22421e24fe9a846fe2168affa7443a570f8452d47fdc7638c83a98aa3f4bab5d",
+      "scenario": "noisy-normal",
+      "seed": 206,
+      "status": "abstained"
+    },
+    {
+      "citations": 0,
+      "direct_ms": 27.409,
+      "http_ms": 35.524,
+      "replay_id": "fa9efdc898d9e9bfde6612da63af196b",
+      "report_sha256": "e16bacebbf4ecffa6a0d2c76d166353b748e33bbbcd0e445b1026f96bf2e317c",
+      "scenario": "noisy-normal",
+      "seed": 207,
+      "status": "abstained"
+    },
+    {
+      "citations": 0,
+      "direct_ms": 31.013,
+      "http_ms": 48.107,
+      "replay_id": "698eabac7b37043f034a7d03bb4e8d54",
+      "report_sha256": "def531bb9cf6fb3f79bc32ef642157233b93643c48adb629438899165583a9b9",
+      "scenario": "noisy-normal",
+      "seed": 208,
+      "status": "abstained"
+    },
+    {
+      "citations": 9,
+      "direct_ms": 34.059,
+      "http_ms": 59.811,
+      "replay_id": "1553f5b3e7f145df826c0fd2f4bb0749",
+      "report_sha256": "0a0416b56334f142362d0e999ed94e469c88668512bb15fc025d25194ae0af67",
+      "scenario": "db-pool",
+      "seed": 209,
+      "status": "complete"
+    },
+    {
+      "citations": 9,
+      "direct_ms": 52.7,
+      "http_ms": 80.125,
+      "replay_id": "bdbb67b2edde54d464edc955105c3383",
+      "report_sha256": "9aaa8d8c692de6ff4a322d9ef4205b575dbd323116e2d01acac92bab13f43f74",
+      "scenario": "db-pool",
+      "seed": 210,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 29.587,
+      "http_ms": 60.107,
+      "replay_id": "603b1e83686a408c146b0e062689373e",
+      "report_sha256": "9e856f6f4854f9f3e087eec180c09094bfc4a92ac9c190f4bfeffe881474260c",
+      "scenario": "db-pool",
+      "seed": 211,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 44.164,
+      "http_ms": 60.565,
+      "replay_id": "86dbe425d5a133101d3d316d981dbc4a",
+      "report_sha256": "e6bcb2e4a2e2a2e224e72cbc5b1df2715fea166b32e6c7193ce45a739d2e824b",
+      "scenario": "db-pool",
+      "seed": 212,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 29.913,
+      "http_ms": 61.621,
+      "replay_id": "01606f01dfb127c111c708df84524ea8",
+      "report_sha256": "7bd428dd7f018c2cb278b587aec1dec7f144bed4e7d205d6c7273c458726e1da",
+      "scenario": "cache-down",
+      "seed": 213,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 27.955,
+      "http_ms": 56.001,
+      "replay_id": "b070234566bcedd6b3e96f8a5df67b2e",
+      "report_sha256": "3d3f7cce32ffed06e5f8329dfe49e5ec0ec9abdca1491021da83340ef58498a4",
+      "scenario": "cache-down",
+      "seed": 214,
+      "status": "complete"
+    },
+    {
+      "citations": 9,
+      "direct_ms": 28.918,
+      "http_ms": 57.419,
+      "replay_id": "fec8400b65c31edfbe6e4fe95d9d0ef2",
+      "report_sha256": "28354ceab55fb2f2173bb3e931a33ad776dab8d340d8d1b1ced54f2ae68fca78",
+      "scenario": "cache-down",
+      "seed": 215,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 26.793,
+      "http_ms": 46.964,
+      "replay_id": "2f5d8738d6e68f8bbbe0305ee0885342",
+      "report_sha256": "52d920557d23baf17a49e35afcacf7b09a88a91f7ce9dc6f6dd80e0da9e9bc8c",
+      "scenario": "cache-down",
+      "seed": 216,
+      "status": "complete"
+    },
+    {
+      "citations": 9,
+      "direct_ms": 28.192,
+      "http_ms": 59.852,
+      "replay_id": "59bf581c9712a821fa5fa0166d7fbaf2",
+      "report_sha256": "d62ee2b4c54c37b89bfb920e9ea753b8ea788abaa052b02227c89c04c2957092",
+      "scenario": "upstream-timeout",
+      "seed": 217,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 39.903,
+      "http_ms": 57.584,
+      "replay_id": "f3b740689d864f096362ebee47a94961",
+      "report_sha256": "1dde659f2fc6bdea6e1f36bf373413fb40f1a8dc4f990a0d63ebe97396e4799e",
+      "scenario": "upstream-timeout",
+      "seed": 218,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 27.613,
+      "http_ms": 54.534,
+      "replay_id": "f6d1846460ad369a8497022931001b87",
+      "report_sha256": "f1daaf9ede75ff61ea580668d57cfbf01d8aa90bc908109ac51d795d0bdba4ff",
+      "scenario": "upstream-timeout",
+      "seed": 219,
+      "status": "complete"
+    },
+    {
+      "citations": 12,
+      "direct_ms": 28.572,
+      "http_ms": 46.526,
+      "replay_id": "74311ee1de428e20e841f6775b22c02d",
+      "report_sha256": "49d4ba831288fd075a039fe905cb6ff29067105792eef22457dbdc68ea3e5ab5",
+      "scenario": "upstream-timeout",
+      "seed": 220,
+      "status": "complete"
+    }
+  ],
+  "schema": "telemetry-v1",
+  "source_sha256": "9edfd06e857528690495178c87f4e2f2ce41f32caa7002e16e2b324429eed4af",
+  "split": "validation",
+  "split_id": "562c5a372a82a99ac3a1da1cda1004393e40f6649dd39b8d6642d996ae209fdf",
+  "version": "0.2.0"
+}

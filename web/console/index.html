@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IncidentPilot · Investigation console</title>
+<link rel="stylesheet" href="/console.css">
+<script type="module" src="/console.js"></script>
+</head>
+<body>
+<a class="skip" href="#analysis">Skip to findings</a>
+<header><div class="wrap row">
+  <strong class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#67e1be"/><path d="M5 19h7l3-10 6 18 3-8h7" stroke="#0d2831" stroke-width="2.7" stroke-linejoin="round" fill="none"/></svg>IncidentPilot</strong>
+  <span class="context">Investigation console</span>
+  <div class="spacer"></div><span id="health" class="health">Checking local API</span>
+  <button id="reset" class="quiet">End session</button>
+</div></header>
+<main class="wrap">
+  <noscript>This console requires JavaScript. The offline CLI report works without it.</noscript>
+  <div class="row title">
+    <div><span class="overline">Local testbed · Synthetic traffic</span><h1>Incident investigation</h1></div>
+    <label>Session history<select id="history" disabled><option>No saved runs</option></select></label>
+  </div>
+  <form id="replay" class="card controls">
+    <label>Scenario<select id="scenario">
+      <option value="db-pool">Database pool exhaustion</option><option value="cache-down">Cache outage</option>
+      <option value="upstream-timeout">Upstream timeout</option><option value="normal">Healthy control</option>
+      <option value="noisy-normal">Noisy control</option>
+    </select></label>
+    <label>Replay seed<input type="number" min="0" max="4294967295" step="1" value="42" id="seed" required></label>
+    <label>Tool limit<input type="number" min="1" max="8" step="1" value="8" id="steps" required></label>
+    <button class="primary" id="submit" type="submit" disabled><svg width="15" height="15" aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1v14l12-7z"/></svg>Run replay</button>
+    <button type="button" id="stop" hidden>Cancel</button>
+  </form>
+  <div class="row progress"><span role="status" id="progress" aria-live="polite">Connecting to the testbed…</span>
+    <button id="download" class="link" hidden>Export JSON ↓</button>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section id="result" hidden aria-label="Selected replay">
+    <div class="card summary">
+      <div><span class="overline" id="outcome"></span><h2 id="lead"></h2><p id="reason"></p></div>
+      <div class="stat"><span>First alert</span><strong id="onset"></strong></div>
+      <div class="stat"><span>Services flagged</span><strong id="affected"></strong></div>
+      <div class="stat"><span>Peak API latency</span><strong id="peak"></strong></div>
+    </div>
+    <div class="plots">
+      <section class="card">
+        <div class="row"><h2>Request path</h2><small>At selected time</small></div>
+        <div id="map" aria-label="Service dependencies"></div>
+        <p class="note">Select a service to inspect its latency and errors.</p>
+      </section>
+      <section class="card">
+        <div class="row"><h2 id="latency">Mean latency</h2><small class="legend">Alert window</small></div>
+        <div id="bars" role="group" aria-label="Ten-second windows. Use the left and right arrow keys to navigate."></div>
+        <div class="ticks" aria-hidden="true"><span>00:00</span><span>01:00</span><span>02:00</span><span>03:00</span><span>04:00</span><span>05:00</span></div>
+        <div class="row readout"><strong id="clock"></strong><span id="mean"></span><span id="errors"></span><span id="signal"></span></div>
+      </section>
+    </div>
+    <div id="analysis" class="findings" tabindex="-1">
+      <section class="card"><div class="row"><h2>Ranked hypotheses</h2><small>Heuristic scores</small></div>
+        <p class="note">Open a citation to inspect its trace. Scores are uncalibrated.</p>
+        <div id="ranks"></div>
+      </section>
+      <aside>
+        <section class="card"><h2>Next diagnostic</h2><div id="runbook"></div></section>
+        <section class="card"><div class="row"><h2>Simulation review</h2><span class="badge">Local only</span></div>
+          <div id="proposal"></div><button class="primary" id="review" hidden>Review proposal</button>
+        </section>
+      </aside>
+    </div>
+    <section class="card audit"><div class="row"><h2>Tool history</h2><small id="count"></small></div>
+      <div id="audit"></div>
+      <details><summary>Replay and policy identifiers</summary><dl id="versions"></dl></details>
+    </section>
+  </section>
+  <footer>IncidentPilot · Synthetic replay only · Local decisions never change a live service.</footer>
+</main>
+<dialog id="source" aria-labelledby="sourceTitle">
+  <div class="row"><h2 id="sourceTitle">Source evidence</h2><button data-close="source">Close</button></div>
+  <div id="record" aria-live="polite"></div>
+</dialog>
+<dialog id="decision" aria-labelledby="decisionTitle">
+  <span class="overline">Simulation only</span><h2 id="decisionTitle">Open the circuit?</h2>
+  <p id="scope"></p><p>This blocks every request in that window, including successful ones. The first decision is final for this action in this session.</p>
+  <p id="decisionError" role="alert"></p>
+  <div class="row"><button data-close="decision" autofocus>Back</button><button id="decline">Decline</button><button id="approve" class="primary">Approve simulation</button></div>
+</dialog>
+<dialog id="end" aria-labelledby="endTitle">
+  <h2 id="endTitle">End this session?</h2><p>Run history and evidence access will be cleared. Saved decision receipts stay in the local ledger.</p>
+  <div class="row"><button data-close="end" autofocus>Keep working</button><button id="confirmEnd" class="primary">End session</button></div>
+</dialog>
+</body>
+</html>

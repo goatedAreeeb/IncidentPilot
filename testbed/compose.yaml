@@ -1,0 +1,18 @@
+# Optional single-container runner. Uses only the Python standard library.
+services:
+  replay:
+    image: python:3.12.8-slim
+    command: ["python", "-B", "-m", "incidentpilot", "demo", "db-pool", "--seed", "42"]
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app/src
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ../src:/app/src:ro
+      - ../web:/app/web:ro
+      - ../configs:/app/configs:ro
+      - ../runbooks:/app/runbooks:ro
+      - ../artifacts:/app/artifacts

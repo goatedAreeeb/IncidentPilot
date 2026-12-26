@@ -1,0 +1,26 @@
+[
+  {
+    "id": "db-01",
+    "version": 1,
+    "title": "Database pool wait",
+    "passage": "Compare pool wait time with connection occupancy. Check whether slow queries held connections across the alert window and whether the API retried them."
+  },
+  {
+    "id": "cache-01",
+    "version": 1,
+    "title": "Cache miss and availability",
+    "passage": "Compare cache miss volume with lookup latency. Inspect client connectivity and confirm which requests fell back to the database."
+  },
+  {
+    "id": "up-01",
+    "version": 1,
+    "title": "Upstream timeout",
+    "passage": "Compare upstream span duration with the client timeout. Check the first failing dependency and count retries on the same trace."
+  },
+  {
+    "id": "api-01",
+    "version": 1,
+    "title": "API dependency error",
+    "passage": "Follow the failing request from frontend to API. Compare dependency spans on the same trace before attributing a failure to the caller."
+  }
+]

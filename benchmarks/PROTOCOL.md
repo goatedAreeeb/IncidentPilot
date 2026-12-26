@@ -1,0 +1,12 @@
+# Development protocol v1
+
+Frozen before fitting. No public data, live systems or model downloads. Source is the project's original stack-v1 simulation, recorded 2026-12-25. License for external redistribution is undecided. No final research set has been generated or opened.
+
+- Use the checked-in detection-v1 manifest. Each seed appears once. Twelve healthy training runs only. Twenty validation and twenty independent held-out development runs, including eight controls in each. Never tune against holdout. Keep all windows of a run together. Abort on malformed, missing, duplicate or mixed-run telemetry. No calibration or learned scaling.
+- Derive one row per service and 10 s tumbling window (30 per run). Five requests yield mean latency, peak latency in ms and fraction of non-OK logs. Threshold uses configured mean or error rate. Fit one Isolation Forest per service with the same features. Use scikit-learn's native outlier decision. Require two consecutive abnormal windows per service for both methods. Emit only on the second and subsequent abnormal windows. No future input or retroactive alerting.
+- Union flagged windows across services and merge adjacent indices into half-open episodes. Each run has zero or one true interval. First episode with positive overlap gets one TP. All remaining episodes count as FP. Unmatched truth counts as one FN. Micro-average across runs, zero for empty denominators. Retain event predictions and per-run counts. A sustained single alert spanning a run could still match, so inspect the intervals.
+- Compare the same runs across variants. No final claims from this small synthetic sample. No selection of parameters from held-out scores. Exclude generation, fitting and I/O from per-run scoring timers. Report nearest-rank P50/P95 separately per variant.
+
+## RCA development ablation
+
+Use the validation seeds only. Freeze the threshold alerts and compare the service ranking with and without the same-trace caller bonus. Keep all remaining weights and tie breaks fixed. Score the injected service among the first one and three hypotheses over labelled runs, counting a missing diagnosis as a miss. Separately count unsupported diagnoses on controls. Measure investigation latency from normalized events to the in-memory report, excluding replay and rendering. The policy has zero retries. Record successful and attempted calls and check that cited records match the run. Citation integrity does not establish the semantic correctness of a diagnosis.

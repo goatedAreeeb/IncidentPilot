@@ -1,0 +1,358 @@
+[
+  {
+    "config_id": "9fa189ad2c3d526f2140abf8413af517ca1b549136c5992b856293a4c871e683",
+    "dataset": "stack-v1",
+    "environment": {
+      "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+      "logical_cpus": 16,
+      "packages": {
+        "joblib": "1.5.3",
+        "numpy": "1.26.4",
+        "scikit-learn": "1.5.0",
+        "scipy": "1.17.1",
+        "threadpoolctl": "3.6.0"
+      },
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.8"
+    },
+    "experiment_id": "detection-v1-validation",
+    "metrics": {
+      "isolation_forest": {
+        "f1": 0.9230769230769231,
+        "fn": 0,
+        "fp": 2,
+        "p50_ms": 4.111999995075166,
+        "p95_ms": 4.7209999756887555,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "tp": 12
+      },
+      "threshold": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "p50_ms": 0.0923000043258071,
+        "p95_ms": 0.1050001010298729,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 12
+      }
+    },
+    "model_recipe_sha256": "c43ae89105b8bb0265108c4cbb1a29700df03f370e6daba9037ccf617e26b71e",
+    "predictions_sha256": "07987ac4a62f405d6160ec317e271dc2cb5577945276399393c73bff82566a56",
+    "sample_count": 20,
+    "schema": "telemetry-v1",
+    "source_sha256": "ff45a3f491b3295ef9f00e147032af4132b0aa8ddd31fbe5205d88f011840a9d",
+    "split": "validation",
+    "split_id": "562c5a372a82a99ac3a1da1cda1004393e40f6649dd39b8d6642d996ae209fdf",
+    "training": {
+      "078bfad38bbe590c67270d14b2f062db": "92bb0f07ced6207d887673577d84d08e73d467623c979c5e72e97db69b5e3377",
+      "0b8d8ec966fc0a3188664c7004f44468": "2cc68e827a82c38e0f84848cf9e77716386e6c8d26812f87e7a639f4e0c3c621",
+      "659c5ae73c1d26d27012f5c1354087ec": "a7986998818725d07632453860eec866828d675dc1c9c086e2beea292b24b8e9",
+      "7d8b13e29ebf1294f9a0d11f399798f7": "031fb7ea2dd7315df5a4ee3be53449716759ec30b812ce793a0dd5fabbeea211",
+      "81f1a99a790ad690aef51e91eab0c9b9": "16deba403c39409a08c35506a68e83e9f3cfcb569c6c077afbf6efbabf5358c3",
+      "82b7fba7ace146c471cca89414da7913": "3dc04e0458a6dfcfe023b1e4422774589e4fa6f8ac370678060db446d583de52",
+      "94e4bc0b73da89f1cc241730f3534fb2": "8824c6250eb26976c8fd0dfbbda75ff99eb4ec05f1711f49429809011314a6af",
+      "958a5330b8a837b9de06f57ffd5d5cf4": "7436eb2a77ebd7408a0dce1c48cec6f3c7643f5b1e598268dba5cfd06d4cca5b",
+      "9781cc3ad925159d6b5133ce1cfb1d93": "23d2665653d8ab636f955492eef60a7375a8d43e87e4f89f36a77e4b7965baa3",
+      "d43b4e2f943c6e8f33e24a3313581135": "e9b64f6b8f00a33209a7c16586cbaca73be2c6d1e59a9b77234510aa82fafe9e",
+      "d66f881d39e4245074fb9c422c105f68": "c906b4740fa6e5f06329c6b86b956d52a09a40cd391da6057db586a9308f456b",
+      "e7d2a8c3b5223ad1a53a713e976534de": "b608066d5007009a30eeef0ee2a5a03c69a7ffc4716b15ab8789d9f454b9f83e"
+    },
+    "training_runs": 12,
+    "git_commit": "0eced0947b9a3f15381b541f1e55d775fc1418f6",
+    "failures": [
+      {
+        "run_id": "bc46c3e4b5ada64676b7427f63acb209",
+        "scenario": "normal",
+        "seed": 203,
+        "variants": {
+          "isolation_forest": {
+            "events": [
+              {
+                "end": 13,
+                "start": 12
+              }
+            ],
+            "fn": 0,
+            "fp": 1,
+            "tp": 0
+          },
+          "threshold": {
+            "events": [],
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        }
+      },
+      {
+        "run_id": "1553f5b3e7f145df826c0fd2f4bb0749",
+        "scenario": "db-pool",
+        "seed": 209,
+        "variants": {
+          "isolation_forest": {
+            "events": [
+              {
+                "end": 17,
+                "start": 9
+              },
+              {
+                "end": 30,
+                "start": 29
+              }
+            ],
+            "fn": 0,
+            "fp": 1,
+            "tp": 1
+          },
+          "threshold": {
+            "events": [
+              {
+                "end": 17,
+                "start": 9
+              }
+            ],
+            "fn": 0,
+            "fp": 0,
+            "tp": 1
+          }
+        }
+      }
+    ],
+    "peak_working_set_bytes": 127856640,
+    "evaluation_seconds": 3.380527599947527,
+    "run_ids": [
+      "c35d193149101971bd1db752cf2bb070",
+      "2d8a66abb222e918c5df6b507d4262aa",
+      "bc46c3e4b5ada64676b7427f63acb209",
+      "9a3de85cc78124fe26ccb0aad36362d7",
+      "132f2eb5b95e1c58cd6c8e196bfc06df",
+      "2a82a05f988582f6937a53214713dc3f",
+      "fa9efdc898d9e9bfde6612da63af196b",
+      "698eabac7b37043f034a7d03bb4e8d54",
+      "1553f5b3e7f145df826c0fd2f4bb0749",
+      "bdbb67b2edde54d464edc955105c3383",
+      "603b1e83686a408c146b0e062689373e",
+      "86dbe425d5a133101d3d316d981dbc4a",
+      "01606f01dfb127c111c708df84524ea8",
+      "b070234566bcedd6b3e96f8a5df67b2e",
+      "fec8400b65c31edfbe6e4fe95d9d0ef2",
+      "2f5d8738d6e68f8bbbe0305ee0885342",
+      "59bf581c9712a821fa5fa0166d7fbaf2",
+      "f3b740689d864f096362ebee47a94961",
+      "f6d1846460ad369a8497022931001b87",
+      "74311ee1de428e20e841f6775b22c02d"
+    ]
+  },
+  {
+    "config_id": "9fa189ad2c3d526f2140abf8413af517ca1b549136c5992b856293a4c871e683",
+    "dataset": "stack-v1",
+    "environment": {
+      "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+      "logical_cpus": 16,
+      "packages": {
+        "joblib": "1.5.3",
+        "numpy": "1.26.4",
+        "scikit-learn": "1.5.0",
+        "scipy": "1.17.1",
+        "threadpoolctl": "3.6.0"
+      },
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.8"
+    },
+    "experiment_id": "detection-v1-holdout",
+    "metrics": {
+      "isolation_forest": {
+        "f1": 0.8888888888888888,
+        "fn": 0,
+        "fp": 3,
+        "p50_ms": 4.217000096105039,
+        "p95_ms": 4.589600022882223,
+        "precision": 0.8,
+        "recall": 1.0,
+        "tp": 12
+      },
+      "threshold": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "p50_ms": 0.09290000889450312,
+        "p95_ms": 0.09990006219595671,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 12
+      }
+    },
+    "model_recipe_sha256": "c43ae89105b8bb0265108c4cbb1a29700df03f370e6daba9037ccf617e26b71e",
+    "predictions_sha256": "0af494377071e0b7265e9302757df38ecf57c552c9e1930e70dd3aba69d5ff05",
+    "sample_count": 20,
+    "schema": "telemetry-v1",
+    "source_sha256": "ff45a3f491b3295ef9f00e147032af4132b0aa8ddd31fbe5205d88f011840a9d",
+    "split": "holdout",
+    "split_id": "d7ae2fb39a81dace8b4fc549aac08cc800fc80f87b7a837aa5af4b842bb4c686",
+    "training": {
+      "078bfad38bbe590c67270d14b2f062db": "92bb0f07ced6207d887673577d84d08e73d467623c979c5e72e97db69b5e3377",
+      "0b8d8ec966fc0a3188664c7004f44468": "2cc68e827a82c38e0f84848cf9e77716386e6c8d26812f87e7a639f4e0c3c621",
+      "659c5ae73c1d26d27012f5c1354087ec": "a7986998818725d07632453860eec866828d675dc1c9c086e2beea292b24b8e9",
+      "7d8b13e29ebf1294f9a0d11f399798f7": "031fb7ea2dd7315df5a4ee3be53449716759ec30b812ce793a0dd5fabbeea211",
+      "81f1a99a790ad690aef51e91eab0c9b9": "16deba403c39409a08c35506a68e83e9f3cfcb569c6c077afbf6efbabf5358c3",
+      "82b7fba7ace146c471cca89414da7913": "3dc04e0458a6dfcfe023b1e4422774589e4fa6f8ac370678060db446d583de52",
+      "94e4bc0b73da89f1cc241730f3534fb2": "8824c6250eb26976c8fd0dfbbda75ff99eb4ec05f1711f49429809011314a6af",
+      "958a5330b8a837b9de06f57ffd5d5cf4": "7436eb2a77ebd7408a0dce1c48cec6f3c7643f5b1e598268dba5cfd06d4cca5b",
+      "9781cc3ad925159d6b5133ce1cfb1d93": "23d2665653d8ab636f955492eef60a7375a8d43e87e4f89f36a77e4b7965baa3",
+      "d43b4e2f943c6e8f33e24a3313581135": "e9b64f6b8f00a33209a7c16586cbaca73be2c6d1e59a9b77234510aa82fafe9e",
+      "d66f881d39e4245074fb9c422c105f68": "c906b4740fa6e5f06329c6b86b956d52a09a40cd391da6057db586a9308f456b",
+      "e7d2a8c3b5223ad1a53a713e976534de": "b608066d5007009a30eeef0ee2a5a03c69a7ffc4716b15ab8789d9f454b9f83e"
+    },
+    "training_runs": 12,
+    "git_commit": "0eced0947b9a3f15381b541f1e55d775fc1418f6",
+    "failures": [
+      {
+        "run_id": "b23a6a62ca729e74e3c4aaf465a4520d",
+        "scenario": "noisy-normal",
+        "seed": 305,
+        "variants": {
+          "isolation_forest": {
+            "events": [
+              {
+                "end": 17,
+                "start": 16
+              }
+            ],
+            "fn": 0,
+            "fp": 1,
+            "tp": 0
+          },
+          "threshold": {
+            "events": [],
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        }
+      },
+      {
+        "run_id": "3a55619a8882c3bb908c3bbdc973503c",
+        "scenario": "noisy-normal",
+        "seed": 306,
+        "variants": {
+          "isolation_forest": {
+            "events": [
+              {
+                "end": 17,
+                "start": 16
+              }
+            ],
+            "fn": 0,
+            "fp": 1,
+            "tp": 0
+          },
+          "threshold": {
+            "events": [],
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        }
+      },
+      {
+        "run_id": "090aa24c5b3ce0c185023349288bde84",
+        "scenario": "noisy-normal",
+        "seed": 307,
+        "variants": {
+          "isolation_forest": {
+            "events": [
+              {
+                "end": 3,
+                "start": 2
+              }
+            ],
+            "fn": 0,
+            "fp": 1,
+            "tp": 0
+          },
+          "threshold": {
+            "events": [],
+            "fn": 0,
+            "fp": 0,
+            "tp": 0
+          }
+        }
+      }
+    ],
+    "peak_working_set_bytes": 128458752,
+    "evaluation_seconds": 3.3845012000529096,
+    "run_ids": [
+      "7cd05bc0a52a12db890af1e595ad84d2",
+      "0399bee7996f6e1ee24feddd9d954e4e",
+      "817e548505379d7f506f7eba0e58eda8",
+      "ec98bb081eb64a3c46edb1114529f426",
+      "b23a6a62ca729e74e3c4aaf465a4520d",
+      "3a55619a8882c3bb908c3bbdc973503c",
+      "090aa24c5b3ce0c185023349288bde84",
+      "df372431757d1fd8fd4d02a7fd3fa3a4",
+      "c608bcf54e40934197b2a1bf836a11a0",
+      "7fafad262b0c4b3493c147a266c0eb5c",
+      "1116f60f47f883f24ad08494ce4691f8",
+      "56023633ca7803a2dd95884e1960ddd4",
+      "e5549d1b9c2fd382285397fa573e0602",
+      "87e0027e6ace9361272c11954e06a9c3",
+      "de50e5b414793171f59cf1ae275af0d1",
+      "3c9071b5cfb8252ab0c6b4d4552cecf1",
+      "c2964e260443bf33a6ab283148a7e664",
+      "20bc2b5d3492cedc2859b11f937d9050",
+      "e6afc4022b3b4298bcf3b3256823852f",
+      "f747b562150edbfab57aa5abd16e997c"
+    ]
+  },
+  {
+    "calls": 48,
+    "cited": 132,
+    "config_id": "9fa189ad2c3d526f2140abf8413af517ca1b549136c5992b856293a4c871e683",
+    "controls": 8,
+    "corpus_id": "f5f5f9ada7fd79ef24bbbcb71a5c105f89bad5212a85d3ee860fea87f9ac92ee",
+    "experiment_id": "triage-v1-validation",
+    "labelled": 12,
+    "ok": 48,
+    "p50_ms": 2.556100022047758,
+    "p95_ms": 2.9773999704048038,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "predictions_sha256": "b1c0ab3ecb08e82bd309661f42fbb265e81d3635d429e2b544fb56026d2b675e",
+    "python": "3.12.8",
+    "split_id": "562c5a372a82a99ac3a1da1cda1004393e40f6649dd39b8d6642d996ae209fdf",
+    "with_graph": {
+      "false_diagnoses": 0,
+      "top1_hits": 12,
+      "top3_hits": 12
+    },
+    "without_graph": {
+      "false_diagnoses": 0,
+      "top1_hits": 12,
+      "top3_hits": 12
+    },
+    "git_commit": "4cf7c7628a680455d6e178203c4801d68f5efb8a",
+    "run_ids": [
+      "c35d193149101971bd1db752cf2bb070",
+      "2d8a66abb222e918c5df6b507d4262aa",
+      "bc46c3e4b5ada64676b7427f63acb209",
+      "9a3de85cc78124fe26ccb0aad36362d7",
+      "132f2eb5b95e1c58cd6c8e196bfc06df",
+      "2a82a05f988582f6937a53214713dc3f",
+      "fa9efdc898d9e9bfde6612da63af196b",
+      "698eabac7b37043f034a7d03bb4e8d54",
+      "1553f5b3e7f145df826c0fd2f4bb0749",
+      "bdbb67b2edde54d464edc955105c3383",
+      "603b1e83686a408c146b0e062689373e",
+      "86dbe425d5a133101d3d316d981dbc4a",
+      "01606f01dfb127c111c708df84524ea8",
+      "b070234566bcedd6b3e96f8a5df67b2e",
+      "fec8400b65c31edfbe6e4fe95d9d0ef2",
+      "2f5d8738d6e68f8bbbe0305ee0885342",
+      "59bf581c9712a821fa5fa0166d7fbaf2",
+      "f3b740689d864f096362ebee47a94961",
+      "f6d1846460ad369a8497022931001b87",
+      "74311ee1de428e20e841f6775b22c02d"
+    ]
+  }
+]

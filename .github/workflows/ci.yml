@@ -4,7 +4,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # The pinned CPython 3.12.8 build targets Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       PYTHONPATH: src

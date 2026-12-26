@@ -1,6 +1,6 @@
 # Local console verification
 
-**Completed 2026-12-25** for IncidentPilot 0.2.0. Experiment `console-parity-v1` ran on the `feat/local-triage` working tree based on `13c1a2b15f4fccc8863f1a8f631a24fbe5d9faf3`. Commit `9b9b2f9` contains the measured console implementation. Use this report's revision or later for the benchmark script. The [second pass manifest](console-parity-v1.json) identifies the measured source, packages, config, split, reviewed corpus and every replay. The source digest covers the Python package, console assets, API lock and benchmark script.
+**Completed 2026-12-25** for IncidentPilot 0.2.0. Experiment `console-parity-v1` ran on the `feat/local-triage` working tree based on `13c1a2b15f4fccc8863f1a8f631a24fbe5d9faf3`. The original local implementation was committed as `9b9b2f9`. The [published snapshot](https://github.com/goatedAreeeb/IncidentPilot/commit/ce7085d60906a38dd447620f40aebfd736046539) contains the measured code, benchmark and report. The earlier short hashes in these reports refer to the separate local development history. The [second pass manifest](console-parity-v1.json) identifies the measured source, packages, config, split, reviewed corpus and every replay. The source digest covers the Python package, console assets, API lock and benchmark script.
 
 ## Question and decision
 

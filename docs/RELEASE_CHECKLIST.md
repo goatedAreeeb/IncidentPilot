@@ -16,7 +16,7 @@ Checked items cover local development only. The [console verification](../experi
 ## Engineering
 
 - [x] Clean standard-library CLI installation and local demo verified.
-- [ ] Install console and evaluation dependencies in a fresh environment and repeat the full suite.
+- [x] A [fresh Ubuntu runner](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960692351) installed the console and evaluation dependencies and passed all 38 tests.
 - [ ] Complete the rendered browser and keyboard acceptance checks.
 - [x] Unit, integration, contract and meaningful end-to-end tests passed.
 - [x] Local input validation, worker errors, missing dependencies and failed ledger writes tested.
@@ -35,7 +35,7 @@ Checked items cover local development only. The [console verification](../experi
 ## GitHub and portfolio
 
 - [x] Repository-local author and committer match the owner-confirmed identity. The remote URL matches [goatedAreeeb/IncidentPilot](https://github.com/goatedAreeeb/IncidentPilot).
-- [ ] Confirm the published branch, GitHub account attribution and hosted CI result.
+- [x] Published `main` under `goatedAreeeb`. GitHub confirmed account attribution and a passing hosted run.
 - [x] Meaningful commit history for actual work; no artificial contributions or fabricated metrics.
 - [x] Owner authorized pushing the source to the named GitHub repository.
 - [ ] Obtain separate authorization before public hosting or package publication.

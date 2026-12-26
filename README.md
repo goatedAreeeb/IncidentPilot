@@ -107,7 +107,11 @@ See the [console experiment](experiments/CONSOLE.md) for the HTTP comparison, in
 | Held-out development detector comparison | 20 synthetic runs, 12 incidents and 8 controls. Both detectors caught 12/12. Threshold had 0 false alarms and Isolation Forest had 3. |
 | RCA validation | Both variants ranked the injected service first in 12/12 faults. Both abstained on all 8 controls. No measured ranking gain from the graph bonus. |
 
-An offline pip dry run verified all 42 applicable dependency pins against the installed Windows environment. Ruff 0.15.7 ran as a separate executable. Its wheel was unavailable offline. Fresh installation of the optional packages and hosted CI remain unverified. The package index was unreachable. The JavaScript client and HTTP tests ran against a local server. The browser could not reach that server here, so visual and keyboard review are still pending. Docker Compose configuration validated, but the engine was unavailable for execution.
+An offline pip dry run verified all 42 applicable dependency pins against the installed Windows environment. Ruff 0.15.7 ran as a separate executable. Its wheel was unavailable offline. Fresh package installation on this Windows host remains unverified because the package index was unreachable. The JavaScript client and HTTP tests ran against a local server. The browser could not reach that server here, so visual and keyboard review are still pending. Docker Compose configuration validated, but the engine was unavailable for execution.
+
+### Verified on GitHub Actions
+
+[Run 51960692351](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960692351) installed both dependency sets on Ubuntu 24.04 with CPython 3.12.8. All 38 tests passed. The 20 validation replays reproduced the Windows report digest and verified all 132 citations. The workflow also runs linting, formatting, JavaScript syntax checks and the offline CLI demo.
 
 ## Scope and design
 

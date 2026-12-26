@@ -81,6 +81,10 @@ Revision `4cf7c76` passed all 25 tests with the pinned evaluation packages. A fr
 
 The 0.2.0 working tree based on `13c1a2b` passed 38 tests with installed evaluation and console packages and Node.js 20.20.2. The standard-library virtual environment passed 24 and skipped 14 optional cases. The 13 console tests include a Node.js journey against a disposable live loopback server. They exercise health and OpenAPI, request validation, resource scope, evidence identity, repeat and concurrent decisions, ledger failure, cancellation, time limits, expiry and retry semantics. The [HTTP comparison](../experiments/CONSOLE.md) ran twice with the same report digest. The suite passed again in a separate clean source copy using the same installed packages. The standalone CLI server responded to health, readiness and asset requests in that check. Both JavaScript modules passed syntax checks. Ruff passed lint and formatting. Compose configuration passed validation.
 
+### Hosted verification on 2026-12-26
+
+The [first hosted run](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960531096) stopped during Python setup. The default Ubuntu 26.04 runner lacked a build of CPython 3.12.8. Pinning Ubuntu 24.04 allowed the existing interpreter and package versions to install. [Run 51960692351](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960692351) passed 38 tests, CLI smoke checks and the 20-replay comparison. The source, report, configuration, corpus and validation split digests matched the Windows [manifest](../experiments/console-parity-v1.json). The hosted run used no protected data.
+
 ### Browser acceptance still open
 
 The browser here timed out reaching the loopback server. Passing the client and source-link tests leaves these IP-F09 and NFR-06 checks open on the host.

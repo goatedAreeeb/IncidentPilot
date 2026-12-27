@@ -17,8 +17,8 @@
 | `web/console/` | Interactive dashboard, dependency map, timeline, evidence and decision dialogs |
 | `configs/detection-v1.json`, `runbooks/triage-v1.json` | Frozen development splits and reviewed corpus |
 | `benchmarks/`, `experiments/` | Detector protocol, RCA ablation, HTTP comparison and measured records |
-| `tests/`, `.github/workflows/ci.yml` | Test tiers and proposed remote execution of local checks |
-| `pyproject.toml`, `requirements-eval.lock`, `requirements-api.lock` | Package configuration and optional dependency pins |
+| `tests/`, `.github/workflows/ci.yml` | Unit, contract, integration, CLI, Chromium and isolated Docker checks |
+| `pyproject.toml`, `requirements-eval.lock`, `requirements-api.lock`, `requirements-browser.lock` | Package configuration and optional dependency pins |
 | `testbed/compose.yaml` | Optional single-container runner |
 
 The remaining empty directories reserve proposed adapters. Remote access, a React client and a distributed service stack remain proposals.
@@ -36,6 +36,6 @@ The remaining empty directories reserve proposed adapters. Remote access, a Reac
 | tests/unit, integration, contract, e2e | Tiered automated tests with small synthetic/admissible fixtures |
 | web or dashboard | User-facing application, introduced after core pipeline |
 | infra | Local deployment manifests when implemented |
-| .github | Issue/PR templates; CI workflow to be implemented and validated |
+| .github | Issue and PR templates, Ubuntu CI workflow and temporary screenshots |
 
 Keep files cohesive, avoid giant notebooks as production logic, and do not create inert code solely to populate the tree. Introduce source files with their corresponding tests. Update this map as decisions change.

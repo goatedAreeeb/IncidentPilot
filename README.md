@@ -29,7 +29,7 @@ Open [the local console](http://127.0.0.1:8000/) on the same computer. Use `--po
 3. Set the tool limit to 1 and replay to inspect a partial result. Run the noisy control to check that it creates no incident. Use session history to return to the first report.
 4. **Review proposal** shows which service and window a simulated circuit would affect. Back makes no decision. Decline records a refusal. Approval computes the trade-off on a copy of the replay. No live system is connected.
 
-The console serves local assets and a [loopback API](docs/API_CONTRACT.md). It needs JavaScript and session storage. A session lasts until ended, server shutdown or 30 minutes of inactivity. It can hold eight replays and sixteen investigations. End the session to start fresh. The SQLite ledger retains decisions. Repeating a proposal within one session reuses the decision. Separate sessions and the CLI have independent action IDs. Keep the server on a trusted workstation.
+The console serves local assets and a [loopback API](docs/API_CONTRACT.md). JavaScript is required. With tab storage enabled, refreshing restores the selected replay, tool limit and recorded decision. If storage is blocked, export before reloading. A session lasts until ended, server shutdown or 30 minutes of inactivity. It can hold eight replays and sixteen investigations. End the session to start fresh. The SQLite ledger retains decisions. Repeating a proposal within one session reuses the decision. Separate sessions and the CLI have independent action IDs. Keep the server on a trusted workstation.
 
 ## Run the offline demo
 
@@ -96,6 +96,25 @@ The standard-library environment skips the optional model and console tests. For
 
 See the [console experiment](experiments/CONSOLE.md) for the HTTP comparison, including how to reproduce its hashes. See the [detector experiment](experiments/LOCAL_MVP.md) for the frozen held-out command, exact revisions, resource measurements, false alarms and limitations. Validation and holdout use disjoint whole runs. Keep the final research suite separate. The [test plan](docs/EVALUATION_AND_TEST_PLAN.md) maps requirements to tests.
 
+### Browser and Docker checks
+
+Run these separately from unittest discovery. The first block assumes the console dependencies and `PYTHONPATH` above. Installation downloads the pinned test packages and Chromium. The tests start a temporary loopback server with a disposable decision ledger. Screenshots go to `artifacts/browser/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-browser.lock
+.\.venv\Scripts\python.exe -m playwright install chromium --only-shell
+.\.venv\Scripts\python.exe tests\e2e\browser_acceptance.py -v
+```
+
+For the isolated CLI replay, use Docker Compose with Linux containers. Skip the pull if the image is already cached. After setup, the container has no network access. The check compares both output files with a native Python replay and leaves the existing artifact directory alone.
+
+```powershell
+docker version
+docker compose -f testbed/compose.yaml pull replay
+$env:PYTHONPATH = "$PWD\src"
+python tests\e2e\compose_smoke.py
+```
+
 ### Verified locally on Windows 11 and CPython 3.12.8
 
 | Check | Observed result |
@@ -107,11 +126,11 @@ See the [console experiment](experiments/CONSOLE.md) for the HTTP comparison, in
 | Held-out development detector comparison | 20 synthetic runs, 12 incidents and 8 controls. Both detectors caught 12/12. Threshold had 0 false alarms and Isolation Forest had 3. |
 | RCA validation | Both variants ranked the injected service first in 12/12 faults. Both abstained on all 8 controls. No measured ranking gain from the graph bonus. |
 
-An offline pip dry run verified all 42 applicable dependency pins against the installed Windows environment. Ruff 0.15.7 ran as a separate executable. Its wheel was unavailable offline. Fresh package installation on this Windows host remains unverified because the package index was unreachable. The JavaScript client and HTTP tests ran against a local server. The browser could not reach that server here, so visual and keyboard review are still pending. Docker Compose configuration validated, but the engine was unavailable for execution.
+An offline pip dry run verified the original 42 applicable evaluation and API dependency pins against the installed Windows environment. Ruff 0.15.7 ran as a separate executable. Fresh installation, browser rendering and container execution remain unverified on this Windows host. The workspace could see the Docker Desktop pipe but lacked permission to connect.
 
 ### Verified on GitHub Actions
 
-[Run 51960692351](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960692351) installed both dependency sets on Ubuntu 24.04 with CPython 3.12.8. All 38 tests passed. The 20 validation replays reproduced the Windows report digest and verified all 132 citations. The workflow also runs linting, formatting, JavaScript syntax checks and the offline CLI demo.
+[Run 52060521840](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52060521840) passed all 38 standard tests, five Chromium tests and the isolated Compose replay on Ubuntu 24.04 with CPython 3.12.8. The 20 validation replays reproduced the Windows report digest and verified all 132 citations. The seed 42 JSON and HTML files matched across Windows, Linux and Docker. See the [acceptance record](docs/EVALUATION_AND_TEST_PLAN.md#dashboard-and-container-acceptance-on-2026-12-27) for scope, hashes and remaining manual checks.
 
 ## Scope and design
 

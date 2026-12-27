@@ -27,3 +27,32 @@ jobs:
       - run: python -m incidentpilot replay db-pool --seed 42
       - run: python -m incidentpilot demo db-pool --seed 42
       - run: python benchmarks/evaluate_console.py
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install -r requirements-browser.lock
+          python -m playwright install chromium --only-shell
+      - name: Test real keyboard, evidence and decision flows
+        run: python tests/e2e/browser_acceptance.py -v
+      - name: Save synthetic dashboard screenshots
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: incidentpilot-browser
+          path: artifacts/browser/*.png
+          retention-days: 14
+          if-no-files-found: error
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12.8"
+      - run: docker compose -f testbed/compose.yaml pull replay
+      - name: Compare an isolated container replay with the native CLI
+        run: python tests/e2e/compose_smoke.py

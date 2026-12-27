@@ -36,6 +36,7 @@
     <button id="download" class="link" hidden>Export JSON ↓</button>
   </div>
   <div id="error" role="alert" hidden></div>
+  <p id="storageNotice" role="status" hidden>Tab storage is unavailable. Export your findings before reloading.</p>
   <section id="result" hidden aria-label="Selected replay">
     <div class="card summary">
       <div><span class="overline" id="outcome"></span><h2 id="lead"></h2><p id="reason"></p></div>
@@ -53,7 +54,7 @@
         <div class="row"><h2 id="latency">Mean latency</h2><small class="legend">Alert window</small></div>
         <div id="bars" role="group" aria-label="Ten-second windows. Use the left and right arrow keys to navigate."></div>
         <div class="ticks" aria-hidden="true"><span>00:00</span><span>01:00</span><span>02:00</span><span>03:00</span><span>04:00</span><span>05:00</span></div>
-        <div class="row readout"><strong id="clock"></strong><span id="mean"></span><span id="errors"></span><span id="signal"></span></div>
+        <div class="row readout" aria-live="polite" aria-atomic="true"><strong id="clock"></strong><span id="mean"></span><span id="errors"></span><span id="signal"></span></div>
       </section>
     </div>
     <div id="analysis" class="findings" tabindex="-1">
@@ -64,7 +65,7 @@
       <aside>
         <section class="card"><h2>Next diagnostic</h2><div id="runbook"></div></section>
         <section class="card"><div class="row"><h2>Simulation review</h2><span class="badge">Local only</span></div>
-          <div id="proposal"></div><button class="primary" id="review" hidden>Review proposal</button>
+          <div id="proposal" tabindex="-1"></div><button class="primary" id="review" hidden>Review proposal</button>
         </section>
       </aside>
     </div>

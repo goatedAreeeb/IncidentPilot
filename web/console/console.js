@@ -3,7 +3,7 @@ import {ConsoleClient, timeAt} from "./client.mjs";
 const $ = id => document.getElementById(id);
 const say = text => { $("progress").textContent = text; };
 const stored = "incidentpilot.console.v1";
-const saved = JSON.parse(sessionStorage.getItem(stored) || "{}");
+const saved = restore();
 const client = new ConsoleClient(saved.token);
 const history = saved.history || [];
 let selected;
@@ -36,14 +36,34 @@ const title = key => names[key] || key;
 const human = key => key.replaceAll("_", " ");
 const when = index => timeAt(index, current.run.window_seconds);
 
+function restore() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(stored));
+    const id = s => typeof s === "string" && /^[a-f0-9]{32}$/.test(s);
+    if (value && typeof value.token === "string" && /^[\w-]{43}$/.test(value.token) &&
+        Array.isArray(value.history) && value.history.length <= 8 &&
+        value.history.every(item => item && id(item.runId) && (!item.jobId || id(item.jobId)) &&
+          typeof item.label === "string" && Number.isInteger(item.steps))) return value;
+  } catch { /* An unavailable or damaged store must not block a fresh session. */ }
+  return {};
+}
+
 function save() {
-  sessionStorage.setItem(stored, JSON.stringify({token: client.token, history}));
+  try {
+    if (client.token) {
+      sessionStorage.setItem(stored, JSON.stringify({
+        token: client.token, history, selectedRun: selected?.runId
+      }));
+    } else sessionStorage.removeItem(stored);
+  } catch {
+    $("storageNotice").hidden = false;
+  }
 }
 
 function reset() {
-  sessionStorage.removeItem(stored);
   history.length = 0;
   client.token = null;
+  save();
   evidenceRequest++;
   selected = current = null;
   for (const id of ["end", "decision", "source"]) $(id).close();
@@ -185,7 +205,7 @@ function findings(report) {
     $("runbook").append(node("h3", book.title), node("p", book.passage), details);
   } else $("runbook").append(node("p", "No verified runbook passage for this result."));
   const calls = report?.audit || [];
-  $("count").textContent = calls.length + " calls / " + selected.steps + " allowed";
+  $("count").textContent = calls.length + (calls.length === 1 ? " call / " : " calls / ") + selected.steps + " allowed";
   calls.forEach((call,i) => {
     const row = node("div", undefined, "row");
     row.append(node("span", (i+1) + ". " + human(call.tool)), node("span",title(call.service)),
@@ -252,8 +272,11 @@ function render(data, item) {
   plot();
   findings(report);
   review();
-  $("history").replaceChildren(...history.map((entry,i) => new Option(entry.label, String(i))));
+  $("history").replaceChildren(...history.map((entry,i) => new Option(
+    entry.label + " · " + entry.steps + (entry.steps === 1 ? " step" : " steps"), String(i)
+  )));
   $("history").value = String(history.indexOf(item));
+  save();
   $("result").hidden = false;
   $("download").hidden = false;
   say(item.label + " · " + (report?.status || "no incident") + " · " + item.steps + " steps allowed");
@@ -280,7 +303,6 @@ async function execute(item = null) {
         runId: data.run.run_id, jobId: data.job?.job_id, steps, scenario, seed
       };
       history.unshift(record);
-      save();
       render(data, record);
     }
   } catch (error) {
@@ -302,6 +324,7 @@ async function decide(decision) {
     current.job.receipt = await client.decide(current.job, decision);
     review();
     $("decision").close();
+    $("proposal").focus();
     say("Decision recorded · " + selected.label);
   } catch (error) {
     if (error.status === 401) showError(error);
@@ -346,7 +369,8 @@ async function boot() {
       await client.start();
       save();
     }
-    await execute(history[0] || null);
+    const previous = history.find(entry => entry.runId === saved.selectedRun);
+    await execute(previous || history[0] || null);
   } catch (error) {
     $("health").textContent = "Local API unavailable";
     say("Check the server and reload.");

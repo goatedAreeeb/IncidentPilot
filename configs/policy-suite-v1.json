@@ -1,0 +1,22 @@
+{
+  "id": "policy-suite-v1",
+  "generator": "stack-v1",
+  "development_blocks": [4000, 4100],
+  "final_blocks": [9000, 9100, 9200, 9300, 9400],
+  "strata": [
+    ["normal", "control"],
+    ["noisy-normal", "control"],
+    ["db-pool", "single"],
+    ["cache-down", "single"],
+    ["upstream-timeout", "single"],
+    ["db-pool", "pair", "cache-down"],
+    ["cache-down", "pair", "upstream-timeout"],
+    ["upstream-timeout", "pair", "db-pool"],
+    ["db-pool", "masked-log"],
+    ["cache-down", "masked-log"],
+    ["upstream-timeout", "masked-log"],
+    ["db-pool", "timeout"],
+    ["cache-down", "timeout"],
+    ["upstream-timeout", "timeout"]
+  ]
+}

@@ -47,10 +47,12 @@ Ingestion redaction; read-only allowlisted tools; explicit simulated-action appr
 
 ## Release security checklist
 
+At revision `81cde97`, a local check of the nine commits reachable from the study branch inspected 113 distinct file blobs. It found no matching private-key headers, common token prefixes, embedded credential URLs, high-risk binary extensions or raw data paths. This pattern check does not rule out secrets. It excludes other branches and temporary CI artifacts. The Windows installation matched 42 evaluation and API package pins. Chromium test dependencies were installed on the Linux runner. A vulnerability audit and license review remain open.
+
 - [x] Local trust assumptions documented and session-scoped routes tested.
 - [ ] Input and artifact references validated; bounded errors and no stack trace to clients.
 - [ ] Secret scan and dependency/vulnerability review performed before publication.
 - [ ] Restricted artifacts absent from Git history and public demo.
-- [ ] Project-specific guardrails tested.
+- [x] Local guardrails exercised by the [tool tests](../tests/contract/test_tools.py), [API tests](../tests/contract/test_console.py), [ingestion tests](../tests/contract/test_ingest.py) and [approval tests](../tests/integration/test_approval.py).
 - [ ] No automatic paid calls, unapproved pushes, production changes or publication.
-- [ ] Known limitations and responsible-use scope visible.
+- [x] Known limitations and responsible-use scope visible.

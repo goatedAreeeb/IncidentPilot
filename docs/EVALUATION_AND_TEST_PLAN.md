@@ -71,7 +71,7 @@ The requirements map to local tests or experiment evidence. Links below cover th
 | IP-F07 | Generate a diagnosis report | Acceptance: All evidence IDs resolve to known records; missing evidence cannot be fabricated. | [Verified citations](../tests/integration/test_investigate.py) and [HTTP source comparison](../experiments/CONSOLE.md) |
 | IP-F08 | Approve simulated remediation | Acceptance: No action occurs without approval, and retries cannot duplicate side effects. | [Decision, decline and retry](../tests/integration/test_approval.py) and [concurrent HTTP decisions](../tests/contract/test_console.py) |
 | IP-F09 | Inspect an incident | Acceptance: A user can navigate source evidence and see failed tools and incomplete reports. | [Static links](../tests/e2e/test_cli.py), [client workflow](../tests/e2e/console_flow.mjs), [HTTP failures](../tests/contract/test_console.py) and [rendered browser tests](../tests/e2e/browser_acceptance.py) |
-| IP-F10 | Compare configurations | Acceptance: Export contains run IDs, model/config hashes, held-out scenario set and reproducible metrics. | [Detector comparison and validation ablation](../experiments/LOCAL_MVP.md). Broader agent comparisons pending |
+| IP-F10 | Compare configurations | Acceptance: Export contains run IDs, model/config hashes, held-out scenario set and reproducible metrics. | [Matched policy study](../experiments/POLICY_STUDY.md), [frozen protocol](../benchmarks/POLICY_PROTOCOL.md), [export and split tests](../tests/integration/test_policy_study.py) |
 
 ## Local verification on 2026-12-25
 
@@ -106,6 +106,10 @@ The automated checks do not evaluate visual quality or screen-reader speech. Use
 2. Use Tab and Shift+Tab, the skip link, Enter, Space, arrow keys, Home and End. Confirm visible focus, changing service values and selected window announcements. Open a citation, inspect its trace, press Escape and check focus returns to the trigger.
 3. Check that a one-step run displays a partial result and a useful reason. Inspect the tool history. A noisy control must have no proposed simulation. Switch back using history and check the form settings, source links and JSON export.
 4. Review an eligible proposal, choose Back and confirm that the action remains undecided. In a disposable session check that a decline survives a refresh. End the session and verify that earlier results disappear.
+
+### Policy comparison on 2026-12-27
+
+Revision `81cde97` passed 46 tests on Windows and [Ubuntu](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52073687886). The standard-library environment passed 31 with 15 optional skips. Eight new tests exercise independent splits, the final source check, dual faults, masked log signals, timeout behavior, citation verification, denominators and the exported development predictions. Both platforms reproduced the same 28-run development digest. Only Windows evaluated the frozen 70-run set. See the [results and failure analysis](../experiments/POLICY_STUDY.md).
 
 ## Nonfunctional verification
 

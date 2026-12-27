@@ -2,6 +2,12 @@
 
 IncidentPilot replays a synthetic infrastructure incident and shows which service likely failed first, which callers were affected and which records support the diagnosis. It runs offline on CPython 3.12. The local MVP is implemented. Portfolio release and production use remain out of scope for this build.
 
+### What happened in 70 frozen replays?
+
+The threshold detector found all 60 injected incidents with no false alarms. The investigation ranked a true cause first in 45 of 60 incidents. It abstained on all 15 cases where the failing service incorrectly logged success. Among the 45 ranked cases, 15 produced partial reports after a simulated runbook timeout.
+
+Both multi-candidate policies included both causes in the first three results on all 15 paired failures. Removing the dependency graph left all rankings unchanged. The [benchmark report](experiments/POLICY_STUDY.md) explains the trade-off in evidence coverage, call count and latency. These are controlled synthetic results.
+
 ## Start the interactive console
 
 Use CPython 3.12 in PowerShell. For a fresh checkout, start in the directory that should contain the project. Install the optional console dependencies from an approved package index or local wheel cache.
@@ -92,9 +98,10 @@ The standard-library environment skips the optional model and console tests. For
 .\.venv\Scripts\ruff.exe format --check src tests benchmarks
 .\.venv\Scripts\python.exe -m incidentpilot evaluate --split validation
 .\.venv\Scripts\python.exe benchmarks\evaluate_console.py
+.\.venv\Scripts\python.exe -m benchmarks.evaluate_policy --split development
 ```
 
-See the [console experiment](experiments/CONSOLE.md) for the HTTP comparison, including how to reproduce its hashes. See the [detector experiment](experiments/LOCAL_MVP.md) for the frozen held-out command, exact revisions, resource measurements, false alarms and limitations. Validation and holdout use disjoint whole runs. Keep the final research suite separate. The [test plan](docs/EVALUATION_AND_TEST_PLAN.md) maps requirements to tests.
+The development comparison evaluates six policies and two detectors on 28 runs. Its JSON export includes replay IDs, scenario and seed, model and source hashes, event predictions, evidence counts and timing samples. The [frozen study](experiments/POLICY_STUDY.md) explains how to reproduce the separate final result. Use fresh cases for future research. See the [console experiment](experiments/CONSOLE.md) for HTTP parity, the [detector experiment](experiments/LOCAL_MVP.md) for earlier development results and the [test plan](docs/EVALUATION_AND_TEST_PLAN.md) for traceability.
 
 ### Browser and Docker checks
 
@@ -119,9 +126,9 @@ python tests\e2e\compose_smoke.py
 
 | Check | Observed result |
 | --- | --- |
-| Standard-library virtual environment | 24 passed, 14 optional tests skipped. Seed 42 also reproduced the original CLI action ID with the installed interpreter. |
-| Installed evaluation and console packages, Node.js 20.20.2 | 38 tests passed. Ruff lint, format and JavaScript syntax checks passed. |
-| Clean source copy using installed packages | 38 tests passed without previous artifacts. The CLI demo, benchmark hashes, standalone server health, readiness and console files were verified. |
+| Standard-library virtual environment | 31 passed, 15 optional tests skipped. Seed 42 also reproduced the original CLI action ID with the installed interpreter. |
+| Installed evaluation and console packages, Node.js 20.20.2 | 46 tests passed. Ruff lint, format and JavaScript syntax checks passed. |
+| Clean source copy using installed packages | 46 tests passed without previous artifacts. Both seed 42 output hashes matched. Health, readiness and the console returned HTTP 200. |
 | Loopback HTTP comparison | Two passes over 20 validation replays matched Python output including 132 source citations per pass. |
 | Held-out development detector comparison | 20 synthetic runs, 12 incidents and 8 controls. Both detectors caught 12/12. Threshold had 0 false alarms and Isolation Forest had 3. |
 | RCA validation | Both variants ranked the injected service first in 12/12 faults. Both abstained on all 8 controls. No measured ranking gain from the graph bonus. |
@@ -130,7 +137,7 @@ An offline pip dry run verified the original 42 applicable evaluation and API de
 
 ### Verified on GitHub Actions
 
-[Run 52060521840](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52060521840) passed all 38 standard tests, five Chromium tests and the isolated Compose replay on Ubuntu 24.04 with CPython 3.12.8. The 20 validation replays reproduced the Windows report digest and verified all 132 citations. The seed 42 JSON and HTML files matched across Windows, Linux and Docker. See the [acceptance record](docs/EVALUATION_AND_TEST_PLAN.md#dashboard-and-container-acceptance-on-2026-12-27) for scope, hashes and remaining manual checks.
+[Run 52073687886](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52073687886) passed all 46 standard tests, five Chromium tests and the isolated Compose replay on Ubuntu 24.04 with CPython 3.12.8. The 28 development replays matched the Windows benchmark digest. The separate 20-replay HTTP check reproduced the Windows report digest and verified all 132 citations. The seed 42 JSON and HTML files matched across Windows, Linux and Docker. See the [acceptance record](docs/EVALUATION_AND_TEST_PLAN.md#dashboard-and-container-acceptance-on-2026-12-27) for scope, hashes and remaining manual checks.
 
 ## Scope and design
 

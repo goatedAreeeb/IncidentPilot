@@ -1,0 +1,634 @@
+{
+  "date": "2026-12-27",
+  "development": {
+    "blocks": [
+      4000,
+      4100
+    ],
+    "controls": 4,
+    "corpus": "f5f5f9ada7fd79ef24bbbcb71a5c105f89bad5212a85d3ee860fea87f9ac92ee",
+    "cpu_seconds": 4.062,
+    "detector_config": "9fa189ad2c3d526f2140abf8413af517ca1b549136c5992b856293a4c871e683",
+    "detectors": {
+      "isolation_forest": {
+        "f1": 0.96,
+        "fn": 0,
+        "fp": 2,
+        "p50_ms": 4.398199962452054,
+        "p95_ms": 5.556600051932037,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "threshold": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "p50_ms": 0.0977999297901988,
+        "p95_ms": 0.13559998478740454,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      }
+    },
+    "environment": {
+      "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+      "logical_cpus": 16,
+      "packages": {
+        "joblib": "1.5.3",
+        "numpy": "1.26.4",
+        "scikit-learn": "1.5.0",
+        "scipy": "1.17.1",
+        "threadpoolctl": "3.6.0"
+      },
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.8"
+    },
+    "experiment_id": "policy-suite-v1-development",
+    "export_sha256": "5a44b3c7aaa93cd10372092a168fd961f00a2a06539b22650fbc923618ee2b72",
+    "faults": 24,
+    "generator": "stack-v1",
+    "model_recipe_sha256": "c43ae89105b8bb0265108c4cbb1a29700df03f370e6daba9037ccf617e26b71e",
+    "observations": 28,
+    "pairs": 6,
+    "policies": {
+      "first": {
+        "abstained": 10,
+        "all_at_three": 12,
+        "attempts": 36,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 12,
+        "citations": 85,
+        "complete": 12,
+        "control_diagnoses": 0,
+        "ok": 30,
+        "p50_ms": 2.283,
+        "p95_ms": 2.758,
+        "pair_hits": 0,
+        "partial": 6,
+        "repeated": 0,
+        "timeouts": 6,
+        "top1": 18,
+        "top3": 18
+      },
+      "flat": {
+        "abstained": 10,
+        "all_at_three": 12,
+        "attempts": 36,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 12,
+        "citations": 67,
+        "complete": 12,
+        "control_diagnoses": 0,
+        "ok": 30,
+        "p50_ms": 1.925,
+        "p95_ms": 2.885,
+        "pair_hits": 0,
+        "partial": 6,
+        "repeated": 0,
+        "timeouts": 6,
+        "top1": 18,
+        "top3": 18
+      },
+      "flat_all": {
+        "abstained": 10,
+        "all_at_three": 18,
+        "attempts": 78,
+        "blocks": [
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          }
+        ],
+        "book_hits": 12,
+        "citations": 223,
+        "complete": 12,
+        "control_diagnoses": 0,
+        "ok": 72,
+        "p50_ms": 1.867,
+        "p95_ms": 3.35,
+        "pair_hits": 6,
+        "partial": 6,
+        "repeated": 0,
+        "timeouts": 6,
+        "top1": 18,
+        "top3": 18
+      },
+      "full": {
+        "abstained": 10,
+        "all_at_three": 18,
+        "attempts": 78,
+        "blocks": [
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          }
+        ],
+        "book_hits": 12,
+        "citations": 223,
+        "complete": 12,
+        "control_diagnoses": 0,
+        "ok": 72,
+        "p50_ms": 1.932,
+        "p95_ms": 3.184,
+        "pair_hits": 6,
+        "partial": 6,
+        "repeated": 0,
+        "timeouts": 6,
+        "top1": 18,
+        "top3": 18
+      },
+      "lead": {
+        "abstained": 10,
+        "all_at_three": 12,
+        "attempts": 36,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 12,
+        "citations": 85,
+        "complete": 12,
+        "control_diagnoses": 0,
+        "ok": 30,
+        "p50_ms": 1.891,
+        "p95_ms": 2.861,
+        "pair_hits": 0,
+        "partial": 6,
+        "repeated": 0,
+        "timeouts": 6,
+        "top1": 18,
+        "top3": 18
+      },
+      "no_book": {
+        "abstained": 10,
+        "all_at_three": 12,
+        "attempts": 18,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 0,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 0,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 0,
+        "citations": 85,
+        "complete": 18,
+        "control_diagnoses": 0,
+        "ok": 18,
+        "p50_ms": 1.743,
+        "p95_ms": 2.106,
+        "pair_hits": 0,
+        "partial": 0,
+        "repeated": 0,
+        "timeouts": 0,
+        "top1": 18,
+        "top3": 18
+      }
+    },
+    "policy_budgets": {
+      "retries": 0,
+      "seconds": 2.0,
+      "steps": 8
+    },
+    "predictions_sha256": "5dc03bf07e1ca08b9d1f9e6a7bd7613f853a96a84f0f3f0a6ca894c04ffae67d",
+    "schema": "telemetry-v1",
+    "source_sha256": "f0425d8e3b2935f845bccc33a27d1f125b941e514f745cb6f09844c446cac441",
+    "split": "development",
+    "split_id": "6345821ddd561f6c331e289eb4368305b6f60c047ffca5dd64682e7e95b60c59",
+    "suite_sha256": "49a741233b52aeb5a37686ebb4d5292360c487a61a8549abb9cdd7428b6f0c8f",
+    "training_runs": 12,
+    "wall_seconds": 4.474
+  },
+  "final": {
+    "blocks": [
+      9000,
+      9100,
+      9200,
+      9300,
+      9400
+    ],
+    "controls": 10,
+    "corpus": "f5f5f9ada7fd79ef24bbbcb71a5c105f89bad5212a85d3ee860fea87f9ac92ee",
+    "cpu_seconds": 7.438,
+    "detector_config": "9fa189ad2c3d526f2140abf8413af517ca1b549136c5992b856293a4c871e683",
+    "detectors": {
+      "isolation_forest": {
+        "f1": 0.9523809523809523,
+        "fn": 0,
+        "fp": 6,
+        "p50_ms": 4.339299979619682,
+        "p95_ms": 4.981399979442358,
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "tp": 60
+      },
+      "threshold": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "p50_ms": 0.09490002412348986,
+        "p95_ms": 0.11179991997778416,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 60
+      }
+    },
+    "environment": {
+      "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+      "logical_cpus": 16,
+      "packages": {
+        "joblib": "1.5.3",
+        "numpy": "1.26.4",
+        "scikit-learn": "1.5.0",
+        "scipy": "1.17.1",
+        "threadpoolctl": "3.6.0"
+      },
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.8"
+    },
+    "experiment_id": "policy-suite-v1-final",
+    "export_sha256": "763dc684d358ed12749f4f52c225259899f4d9d72cf0ea88f50f2b8abc679070",
+    "faults": 60,
+    "generator": "stack-v1",
+    "model_recipe_sha256": "c43ae89105b8bb0265108c4cbb1a29700df03f370e6daba9037ccf617e26b71e",
+    "observations": 70,
+    "pairs": 15,
+    "policies": {
+      "first": {
+        "abstained": 25,
+        "all_at_three": 30,
+        "attempts": 90,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 30,
+        "citations": 210,
+        "complete": 30,
+        "control_diagnoses": 0,
+        "ok": 75,
+        "p50_ms": 1.896,
+        "p95_ms": 2.716,
+        "pair_hits": 0,
+        "partial": 15,
+        "repeated": 0,
+        "timeouts": 15,
+        "top1": 45,
+        "top3": 45
+      },
+      "flat": {
+        "abstained": 25,
+        "all_at_three": 30,
+        "attempts": 90,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 30,
+        "citations": 165,
+        "complete": 30,
+        "control_diagnoses": 0,
+        "ok": 75,
+        "p50_ms": 2.042,
+        "p95_ms": 2.661,
+        "pair_hits": 0,
+        "partial": 15,
+        "repeated": 0,
+        "timeouts": 15,
+        "top1": 45,
+        "top3": 45
+      },
+      "flat_all": {
+        "abstained": 25,
+        "all_at_three": 45,
+        "attempts": 195,
+        "blocks": [
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          }
+        ],
+        "book_hits": 30,
+        "citations": 550,
+        "complete": 30,
+        "control_diagnoses": 0,
+        "ok": 180,
+        "p50_ms": 1.94,
+        "p95_ms": 2.683,
+        "pair_hits": 15,
+        "partial": 15,
+        "repeated": 0,
+        "timeouts": 15,
+        "top1": 45,
+        "top3": 45
+      },
+      "full": {
+        "abstained": 25,
+        "all_at_three": 45,
+        "attempts": 195,
+        "blocks": [
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          },
+          {
+            "all_at_three": 9,
+            "book_hits": 6,
+            "pair_hits": 3,
+            "top1": 9
+          }
+        ],
+        "book_hits": 30,
+        "citations": 550,
+        "complete": 30,
+        "control_diagnoses": 0,
+        "ok": 180,
+        "p50_ms": 1.982,
+        "p95_ms": 3.131,
+        "pair_hits": 15,
+        "partial": 15,
+        "repeated": 0,
+        "timeouts": 15,
+        "top1": 45,
+        "top3": 45
+      },
+      "lead": {
+        "abstained": 25,
+        "all_at_three": 30,
+        "attempts": 90,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 6,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 30,
+        "citations": 210,
+        "complete": 30,
+        "control_diagnoses": 0,
+        "ok": 75,
+        "p50_ms": 1.973,
+        "p95_ms": 2.763,
+        "pair_hits": 0,
+        "partial": 15,
+        "repeated": 0,
+        "timeouts": 15,
+        "top1": 45,
+        "top3": 45
+      },
+      "no_book": {
+        "abstained": 25,
+        "all_at_three": 30,
+        "attempts": 45,
+        "blocks": [
+          {
+            "all_at_three": 6,
+            "book_hits": 0,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 0,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 0,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 0,
+            "pair_hits": 0,
+            "top1": 9
+          },
+          {
+            "all_at_three": 6,
+            "book_hits": 0,
+            "pair_hits": 0,
+            "top1": 9
+          }
+        ],
+        "book_hits": 0,
+        "citations": 210,
+        "complete": 45,
+        "control_diagnoses": 0,
+        "ok": 45,
+        "p50_ms": 1.706,
+        "p95_ms": 2.134,
+        "pair_hits": 0,
+        "partial": 0,
+        "repeated": 0,
+        "timeouts": 0,
+        "top1": 45,
+        "top3": 45
+      }
+    },
+    "policy_budgets": {
+      "retries": 0,
+      "seconds": 2.0,
+      "steps": 8
+    },
+    "predictions_sha256": "d54addcd55919d023a5adbf948724afee68800763f581c8be2ee41483bbe9cb3",
+    "schema": "telemetry-v1",
+    "source_sha256": "f0425d8e3b2935f845bccc33a27d1f125b941e514f745cb6f09844c446cac441",
+    "split": "final",
+    "split_id": "d6ea851337459742f99ce83b63ee266259f9e54660a7fc1b19ef5adb9b4c5064",
+    "suite_sha256": "49a741233b52aeb5a37686ebb4d5292360c487a61a8549abb9cdd7428b6f0c8f",
+    "training_runs": 12,
+    "wall_seconds": 7.957
+  },
+  "git_commit": "81cde970d24f7d4575ff03b6aa098029a839739b",
+  "project": "IncidentPilot"
+}

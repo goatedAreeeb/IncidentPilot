@@ -4,7 +4,7 @@
 
 ## Current dataset
 
-Original synthetic stack-v1 only. The [versioned manifest](../configs/detection-v1.json), [evaluation rules](../benchmarks/PROTOCOL.md) and [experiment record](../experiments/LOCAL_MVP.md) define all current inputs and results. The final evaluation is separate. No public datasets, model weights or employer inputs were used.
+Original synthetic stack-v1 only. The [detector manifest](../configs/detection-v1.json) and [development rules](../benchmarks/PROTOCOL.md) describe the first experiment. The [policy manifest](../configs/policy-suite-v1.json) adds 28 development and 70 separate final cases with disjoint seeds. The [protocol](../benchmarks/POLICY_PROTOCOL.md) describes the synthetic transformations, timing boundaries and metrics. The [published final comparison](../experiments/POLICY_STUDY.md) is now closed to tuning. No external datasets, pretrained weights or employer inputs were used.
 
 ## Data provenance and admissibility
 

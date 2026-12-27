@@ -13,7 +13,7 @@
 | Gate 3 | RCA graph | Gate 2 exit criteria | Candidate ranking, dependency model, baseline comparisons and unit tests. | Verified, no ranking gain |
 | Gate 4 | Agent + retrieval | Gate 3 exit criteria | Bounded tool state, fused retrieval, evidence verifier, failure cases. | Verified local policy |
 | Gate 5 | Dashboard + gate | Gate 4 exit criteria | Timeline/report UX, approval state, audit log, Docker demo. | Automated checks passed in Chromium and Linux Compose |
-| Gate 6 | Research evaluation | Gate 5 exit criteria | Freeze test suite, run ablations, publish actual benchmark and limitations. | Pending, final suite untouched |
+| Gate 6 | Research evaluation | Gate 5 exit criteria | Freeze test suite, run ablations, publish actual benchmark and limitations. | Verified for the frozen synthetic suite, no ranking gain from topology |
 
 ## Backlog
 
@@ -28,13 +28,13 @@
 | BL-07 | Generate a diagnosis report | All evidence IDs resolve to known records; missing evidence cannot be fabricated. | Verified |
 | BL-08 | Approve simulated remediation | No action occurs without approval, and retries cannot duplicate side effects. | Verified CLI and HTTP including concurrent retries |
 | BL-09 | Inspect an incident | A user can navigate source evidence and see failed tools and incomplete reports. | Verified in Chromium, including retrieval timeout and recovery |
-| BL-10 | Compare configurations | Export contains run IDs, model/config hashes, held-out scenario set and reproducible metrics. | Detector comparison verified, agent variants deferred |
+| BL-10 | Compare configurations | Export contains run IDs, model/config hashes, held-out scenario set and reproducible metrics. | Two detectors and six deterministic policies evaluated |
 
 ## Current review
 
 The [traceability table](EVALUATION_AND_TEST_PLAN.md) maps requirements to tests. The [detector experiment](../experiments/LOCAL_MVP.md) records timings, versions and failures. The [HTTP study](../experiments/CONSOLE.md) matched 20 validation runs and 132 citations per pass. The [dashboard and container checks](EVALUATION_AND_TEST_PLAN.md#dashboard-and-container-acceptance-on-2026-12-27) passed on Linux. Human visual and screen-reader review and Windows engine execution remain unverified. The console runs locally. No hosted demo is enabled.
 
-IP-F10 covers matched detectors and a development RCA ablation. Define multi-fault and missing-signal development cases before freezing a separate final suite for the agent comparison.
+IP-F10 now covers a [matched investigation study](../experiments/POLICY_STUDY.md). The final 70 runs have been evaluated. Use them only to reproduce the frozen result. New research claims require fresh cases. Manual accessibility, dependency and license review remain on the [release checklist](RELEASE_CHECKLIST.md).
 
 ## Gate 1 setup record
 

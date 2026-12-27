@@ -16,7 +16,8 @@
 | `src/incidentpilot/api/` | HTTP routes, contracts, session registry, worker limits and local test server |
 | `web/console/` | Interactive dashboard, dependency map, timeline, evidence and decision dialogs |
 | `configs/detection-v1.json`, `runbooks/triage-v1.json` | Frozen development splits and reviewed corpus |
-| `benchmarks/`, `experiments/` | Detector protocol, RCA ablation, HTTP comparison and measured records |
+| `configs/policy-suite-v1.json`, `configs/policy-freeze-v1.json` | Disjoint scenario blocks, frozen source and development prediction digests |
+| `benchmarks/`, `experiments/` | Detector protocol, RCA ablation, HTTP comparison, policy study and measured records |
 | `tests/`, `.github/workflows/ci.yml` | Unit, contract, integration, CLI, Chromium and isolated Docker checks |
 | `pyproject.toml`, `requirements-eval.lock`, `requirements-api.lock`, `requirements-browser.lock` | Package configuration and optional dependency pins |
 | `testbed/compose.yaml` | Optional single-container runner |

@@ -7,7 +7,7 @@ Checked items cover local development and CI only. The [console verification](..
 ## Product and research
 
 - [x] P0 required features implemented with passing linked acceptance tests.
-- [ ] P1 release scope completed or explicitly deferred with reason.
+- [x] All four P1 requirements have [linked local acceptance evidence](EVALUATION_AND_TEST_PLAN.md). The policy comparison is deterministic and uses synthetic data only.
 - [x] Baseline and advanced comparison completed on frozen data/config.
 - [x] Actual measured results include units, sample counts, conditions and limitations.
 - [x] Reproducible benchmark/experiment commands and artifacts present.
@@ -16,7 +16,7 @@ Checked items cover local development and CI only. The [console verification](..
 ## Engineering
 
 - [x] Clean standard-library CLI installation and local demo verified.
-- [x] A [fresh Ubuntu runner](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960692351) installed the console and evaluation dependencies and passed all 38 tests.
+- [x] A [fresh Ubuntu runner](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52073687886) installed the console and evaluation dependencies, passed all 46 tests and reproduced the 28-run development benchmark.
 - [x] [Five Chromium checks and a byte-for-byte Compose replay](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52060521840) passed on Linux.
 - [ ] Review visual readability and screen-reader behavior manually.
 - [x] Unit, integration, contract and meaningful end-to-end tests passed.

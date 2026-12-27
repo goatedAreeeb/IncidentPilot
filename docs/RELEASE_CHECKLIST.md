@@ -2,7 +2,7 @@
 
 **Status** | Local MVP implemented. See the [accepted design](LOCAL_ARCHITECTURE.md) for current scope. Remaining targets are proposals.
 
-Checked items cover local development only. The [console verification](../experiments/CONSOLE.md) records the HTTP checks and remaining browser limitations. The [test plan](EVALUATION_AND_TEST_PLAN.md) and [experiment report](../experiments/LOCAL_MVP.md) record evidence. This is not a release sign-off.
+Checked items cover local development and CI only. The [console verification](../experiments/CONSOLE.md) records the HTTP checks. The [test plan](EVALUATION_AND_TEST_PLAN.md) and [experiment report](../experiments/LOCAL_MVP.md) record evidence. Release sign-off remains open.
 
 ## Product and research
 
@@ -17,7 +17,8 @@ Checked items cover local development only. The [console verification](../experi
 
 - [x] Clean standard-library CLI installation and local demo verified.
 - [x] A [fresh Ubuntu runner](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960692351) installed the console and evaluation dependencies and passed all 38 tests.
-- [ ] Complete the rendered browser and keyboard acceptance checks.
+- [x] [Five Chromium checks and a byte-for-byte Compose replay](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52060521840) passed on Linux.
+- [ ] Review visual readability and screen-reader behavior manually.
 - [x] Unit, integration, contract and meaningful end-to-end tests passed.
 - [x] Local input validation, worker errors, missing dependencies and failed ledger writes tested.
 - [x] API contract and architecture documentation updated for actual system.
@@ -40,5 +41,5 @@ Checked items cover local development only. The [console verification](../experi
 - [x] Owner authorized pushing the source to the named GitHub repository.
 - [ ] Obtain separate authorization before public hosting or package publication.
 - [x] README explains problem, architecture, actual results, setup and limits.
-- [ ] Demo screenshots or video accurately represent working functionality.
+- [x] The browser suite captures desktop, phone and partial-result screenshots from the running local demo. CI retains them for 14 days.
 - [ ] Resume bullets are truthful and no claimed result is based solely on a planned feature.

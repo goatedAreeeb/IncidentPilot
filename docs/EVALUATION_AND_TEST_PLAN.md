@@ -70,7 +70,7 @@ The requirements map to local tests or experiment evidence. Links below cover th
 | IP-F06 | Coordinate evidence tools | Acceptance: Bad arguments, unavailable tools and max-steps exhaustion yield explicit state and no arbitrary command execution. | [Scope, failures and budgets](../tests/contract/test_tools.py) |
 | IP-F07 | Generate a diagnosis report | Acceptance: All evidence IDs resolve to known records; missing evidence cannot be fabricated. | [Verified citations](../tests/integration/test_investigate.py) and [HTTP source comparison](../experiments/CONSOLE.md) |
 | IP-F08 | Approve simulated remediation | Acceptance: No action occurs without approval, and retries cannot duplicate side effects. | [Decision, decline and retry](../tests/integration/test_approval.py) and [concurrent HTTP decisions](../tests/contract/test_console.py) |
-| IP-F09 | Inspect an incident | Acceptance: A user can navigate source evidence and see failed tools and incomplete reports. | [Static links](../tests/e2e/test_cli.py), [client workflow](../tests/e2e/console_flow.mjs) and [HTTP failures](../tests/contract/test_console.py). Visual and keyboard checks pending |
+| IP-F09 | Inspect an incident | Acceptance: A user can navigate source evidence and see failed tools and incomplete reports. | [Static links](../tests/e2e/test_cli.py), [client workflow](../tests/e2e/console_flow.mjs), [HTTP failures](../tests/contract/test_console.py) and [rendered browser tests](../tests/e2e/browser_acceptance.py) |
 | IP-F10 | Compare configurations | Acceptance: Export contains run IDs, model/config hashes, held-out scenario set and reproducible metrics. | [Detector comparison and validation ablation](../experiments/LOCAL_MVP.md). Broader agent comparisons pending |
 
 ## Local verification on 2026-12-25
@@ -85,9 +85,22 @@ The 0.2.0 working tree based on `13c1a2b` passed 38 tests with installed evaluat
 
 The [first hosted run](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960531096) stopped during Python setup. The default Ubuntu 26.04 runner lacked a build of CPython 3.12.8. Pinning Ubuntu 24.04 allowed the existing interpreter and package versions to install. [Run 51960692351](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/51960692351) passed 38 tests, CLI smoke checks and the 20-replay comparison. The source, report, configuration, corpus and validation split digests matched the Windows [manifest](../experiments/console-parity-v1.json). The hosted run used no protected data.
 
-### Browser acceptance still open
+### Dashboard and container acceptance on 2026-12-27
 
-The browser here timed out reaching the loopback server. Passing the client and source-link tests leaves these IP-F09 and NFR-06 checks open on the host.
+Revision `f41d9e0` passed [run 52060521840](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52060521840) on Ubuntu 24.04 with CPython 3.12.8. See [setup and commands](../README.md#browser-and-docker-checks). Windows and Linux each passed 38 tests and matched 20 validation replays with 132 citations. The aggregate report digest remained `bf37394ebf89acf947ca0d31e995322ebefc5fd2eb13637e743edbc16947f576`. The updated console source digest was `acda180fb1aa61efce9633bb93f1788ce28de5f008dcedb6fe2ced93fefc51f3`. The original HTTP study records an earlier source revision.
+
+Five Playwright 1.56.0 tests ran against Chromium 141.0.7390.37 using a disposable local server. They checked keyboard focus, timeline selection, citation identity, bounded history, step limits, damaged or blocked storage, token-free JSON downloads, simulated approval and decline, and recovery from a forced retrieval timeout. A regression test selects an older investigation and verifies that its refusal survives a reload. Layout checks cover 1366 × 900 and 360 × 800 CSS pixels. The workflow retains [desktop, phone and partial-result screenshots](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52060521840/artifacts/17956052087) for 14 days. Run the tests again to regenerate them.
+
+The [isolated smoke test](../tests/e2e/compose_smoke.py) ran `db-pool` seed 42 in the single offline Compose service. The Docker image ID was `sha256:9868da1de9f4ed56f66f6f501440e23c230ea163f0636ef0e24564dcbcc1ef27`. Its outputs matched both the Linux CLI and the Windows artifacts.
+
+| File | SHA-256 |
+| --- | --- |
+| JSON report | `15f1229b56d5d76490bd284d8ca311c9600ecf068580cda001019f11433d20d5` |
+| HTML dashboard | `815cdfae27e0178d0cc84d0ce6fd9f20f0bc970deced027a770826e2ea4c9440` |
+
+### Manual review
+
+The automated checks do not evaluate visual quality or screen-reader speech. Use this walkthrough for human review on a supported browser and assistive technology.
 
 1. Start a new session at desktop and narrow phone widths. Confirm the default seed 42 alert at 02:10. Check that long identifiers wrap, controls remain visible and the page has no horizontal overflow.
 2. Use Tab and Shift+Tab, the skip link, Enter, Space, arrow keys, Home and End. Confirm visible focus, changing service values and selected window announcements. Open a citation, inspect its trace, press Escape and check focus returns to the trigger.

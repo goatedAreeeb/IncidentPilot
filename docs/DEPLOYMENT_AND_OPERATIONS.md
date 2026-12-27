@@ -34,14 +34,19 @@ For 401 start a new session. For 429 wait for an active task or end a full sessi
 
 ### Container smoke check
 
-An optional single-container runner is available for hosts with Docker and a locally available Python image.
+The optional runner needs Docker Compose with a running Linux engine. Start Docker Desktop and resume it if paused. Check that `docker version` shows both client and server. If the CLI is missing, open a new PowerShell window after installation. A missing server or a rejected engine connection must be resolved on the host. Keep the daemon private. Pull the image once if it is absent locally.
 
 ```powershell
+docker version
 docker compose -f testbed/compose.yaml config --quiet
-docker compose -f testbed/compose.yaml run --rm --pull never replay
+docker compose -f testbed/compose.yaml pull replay
+$env:PYTHONPATH = "$PWD\src"
+python tests\e2e\compose_smoke.py
 ```
 
-Only configuration validation ran here. Docker Desktop's engine was unavailable. Compose only covers the offline replay runner. The runner mounts the checkout inputs read-only and writes to the host artifacts directory. Paths printed inside the container start with /app. It has no network, published ports or service dependencies. A real multi-container telemetry stack remains proposed.
+The [smoke test](../tests/e2e/compose_smoke.py) copies selected inputs into a temporary directory, validates the effective Compose settings and runs the CLI twice, once on the host and once inside Docker. It checks the summaries, output paths and exact bytes. The [Ubuntu job](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52060521840/job/160972242417) passed. The Windows engine was inaccessible from the development workspace.
+
+To keep the reports, run `docker compose -f testbed/compose.yaml run --rm --pull never replay` from a trusted checkout with a disposable artifacts directory. This direct command mounts the checkout inputs read-only and the whole host artifacts directory read-write. Paths printed inside the container start with `/app`. The offline replay has no network, published ports or service dependencies. The HTTP console runs separately. A multi-container telemetry stack remains proposed.
 
 Preserve the SQLite decision ledger for audit and deduplication. For a local rollback, restore a compatible source revision and its configuration together in a fresh worktree, then run the replay checksum test before generating reports. Do not mix historical manifests with new generator versions.
 

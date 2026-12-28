@@ -37,6 +37,16 @@ services:
       interval: 3s
       timeout: 4s
       retries: 15
+  checkout:
+    <<: *python
+    command: ["python","-m","uvicorn","stage2.checkout:app","--host","0.0.0.0","--port","8082","--no-access-log","--no-proxy-headers"]
+    depends_on:
+      catalog: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',8082),2).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
   models:
     image: ollama/ollama:0.17.7
     networks: [lab]
@@ -85,7 +95,7 @@ services:
     environment:
       FIXTURE_PASSWORD: ${FIXTURE_PASSWORD}
     depends_on:
-      catalog: {condition: service_healthy}
+      checkout: {condition: service_healthy}
       investigator: {condition: service_healthy}
 networks:
   lab: {internal: true}

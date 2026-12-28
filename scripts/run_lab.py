@@ -29,7 +29,7 @@ def run() -> None:
     try:
         compose("build", "investigator")
         compose("run", "--rm", "--no-deps", "-T", "download")
-        compose("up", "-d", "--wait", "db", "catalog", "models", "investigator")
+        compose("up", "-d", "--wait", "db", "catalog", "checkout", "models", "investigator")
         compose("run", "--rm", "--no-deps", "-T", "fixture")
         compose(
             "run",

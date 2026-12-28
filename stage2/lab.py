@@ -9,18 +9,29 @@ import httpx
 import psycopg
 
 from stage2.evidence import Observation
+from stage2.paths import TEST, TRAIN, validate_path
 
 
-def observe(*, deadline: bool = False) -> Observation:
-    endpoint = "http://catalog:8081/stock" + ("/deadline" if deadline else "")
-    reply = httpx.get(endpoint, timeout=6, trust_env=False)
-    event = Observation(**reply.json())
-    if reply.status_code != event.http_status:
-        raise ValueError("HTTP evidence mismatch")
-    return event
+def observe(route: str = "") -> dict:
+    reply = httpx.get("http://checkout:8082/checkout" + route, timeout=8, trust_env=False)
+    body = reply.json()
+    if route == "/budget":
+        if (
+            reply.status_code != 504
+            or set(body) != {"spans", "reason"}
+            or body["reason"] != "catalog_read_timeout"
+        ):
+            raise ValueError("expected a bounded read timeout")
+        validate_path(body["spans"], None)
+    else:
+        event = Observation(**body["event"])
+        if reply.status_code != event.http_status or set(body) != {"event", "spans"}:
+            raise ValueError("HTTP evidence mismatch")
+        validate_path(body["spans"], event)
+    return body
 
 
-def sample() -> tuple[Observation, ...]:
+def sample() -> tuple[dict, ...]:
     before = observe()
     # Fixed host, role and table. No DSN from an operator, model or request.
     with psycopg.connect(
@@ -34,19 +45,28 @@ def sample() -> tuple[Observation, ...]:
             db.execute("SET LOCAL idle_in_transaction_session_timeout='5s'")
             db.execute("LOCK TABLE public.inventory IN ACCESS EXCLUSIVE MODE NOWAIT")
             during = observe()
-            blocked = observe(deadline=True)
+            blocked = observe("/deadline")
+            timeout = observe("/budget")
         finally:
             db.rollback()
-    delayed = observe(deadline=True)
+    delayed = observe("/deadline")
     after = observe()
     events = (before, during, blocked, delayed, after)
-    if tuple(e.code for e in events) != ("00000", "55P03", "57014", "57014", "00000"):
+    if tuple(e["event"]["code"] for e in events) != ("00000", "55P03", "57014", "57014", "00000"):
         raise RuntimeError("unexpected PostgreSQL observation sequence")
-    return events
+    return *events, timeout
 
 
 def run() -> None:
-    before, during, blocked, delayed, after = sample()
+    controls = [observe() for _ in range(TRAIN + TEST)]
+    if any(c["event"]["code"] != "00000" for c in controls):
+        raise RuntimeError("unhealthy baseline")
+    *observations, timeout = sample()
+    print(
+        json.dumps(dict(train=controls[:TRAIN], test=controls[TRAIN:], timeout=timeout)), flush=True
+    )
+    paths = {row["event"]["trace"]: row["spans"] for row in observations}
+    before, during, blocked, delayed, after = (Observation(**row["event"]) for row in observations)
     # A negative control reuses the measurements but has no matching trace.
     unknown = Observation(uuid4().hex, blocked.code, blocked.elapsed_ms, blocked.http_status)
     expected = {blocked.trace: "LOCK", delayed.trace: "DELAY"}
@@ -56,6 +76,8 @@ def run() -> None:
         result = httpx.post(endpoint, json=asdict(event), timeout=165, trust_env=False)
         result.raise_for_status()
         report = result.json()
+        if event != unknown:
+            report["spans"] = paths[event.trace]
         print(json.dumps(report, sort_keys=True), flush=True)
         if report["evidence"] != asdict(event):
             raise RuntimeError("mismatched observation")

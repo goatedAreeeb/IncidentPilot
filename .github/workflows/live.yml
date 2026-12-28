@@ -55,15 +55,17 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose build investigator
-          docker run --rm --network=none incidentpilot-lab:local python -m unittest stage2.test_runtime -v
+          docker run --rm --network=none incidentpilot-lab:local python -m unittest stage2.test_runtime stage2.test_spans -v
       - name: Acquire the two public models without access to the lab
         run: docker compose run --rm --no-deps -T download > /dev/null 2> "$RUNNER_TEMP/acquire.log" || { tail -c 600 "$RUNNER_TEMP/acquire.log"; exit 1; }
       - name: Compare inventory failures and withheld evidence
         run: |
-          docker compose up -d --wait db catalog models investigator
+          docker compose up -d --wait db catalog checkout models investigator
           mkdir -p artifacts/live
           set -o pipefail
-          docker compose run --rm --no-deps -T fixture | tee artifacts/live/observations.jsonl
+          docker compose run --rm --no-deps -T fixture > "$RUNNER_TEMP/capture.jsonl"
+          head -1 "$RUNNER_TEMP/capture.jsonl" > artifacts/live/traffic.json
+          tail -n +2 "$RUNNER_TEMP/capture.jsonl" > artifacts/live/observations.jsonl
           python3 -m benchmarks.cancellations artifacts/live/observations.jsonl | tee artifacts/live/diagnostics.json
           docker compose run --rm --no-deps -T investigator python -m stage2.retrieval_eval | tee artifacts/live/retrieval.json
           docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT report->>'status',count(*) FROM pilot.reports GROUP BY 1 ORDER BY 1"
@@ -80,7 +82,7 @@ jobs:
           if-no-files-found: error
       - name: Inspect service health after failure
         if: failure()
-        run: docker compose logs --tail 15 investigator catalog
+        run: docker compose logs --tail 15 investigator checkout catalog
       - name: Shut down the isolated lab
         if: always()
         run: docker compose down --volumes

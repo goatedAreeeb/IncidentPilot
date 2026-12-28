@@ -34,13 +34,15 @@ async def investigate(event: Observation, index: Index, provider) -> dict:
         counts[kind] += 1
         if counts[kind] > (2 if kind == "model" else 1):
             raise RuntimeError("investigation budget exhausted")
-        audit.append(kind)
+        if kind == "model":
+            audit.append(kind)
 
     @tool
     def search_runbooks() -> str:
         """Find the reviewed runbook for this request's observed SQLSTATE. Takes no arguments."""
-        if "candidates" in report:
+        if "tool" in audit:
             raise RuntimeError("duplicate read")
+        audit.append("tool")
         ranked = index.search(event.code)
         report["candidates"] = ranked
         if event.code not in ranked:
@@ -66,9 +68,27 @@ async def investigate(event: Observation, index: Index, provider) -> dict:
         prompt = f"PostgreSQL SQLSTATE {event.code}, HTTP {event.http_status}, elapsed {event.elapsed_ms} ms. Use search_runbooks now."
         async with asyncio.timeout(90):
             result = await agent.invoke_async(prompt)
+            report["retrieval_route"] = "model"
+            if audit == ["model"] and counts["tool"] == 0:
+                # Discard an unsupported first answer. The SDK executes the same
+                # read-only tool against the original event, with no model arguments.
+                report["retrieval_route"] = "required_read"
+                await asyncio.to_thread(agent.tool.search_runbooks)
+                if "guide" not in report:
+                    return {**report, "reason": "missing_tool_result"}
+                writer = Agent(
+                    model=provider.model(),
+                    callback_handler=None,
+                    retry_strategy=None,
+                    system_prompt="Summarize the supplied PostgreSQL observation using only the verified passage. Return one or two plain English sentences. No code or commands.",
+                )
+                writer.add_hook(limit, BeforeModelCallEvent)
+                result = await writer.invoke_async(
+                    f"Start your answer with SQLSTATE {event.code}. Explain the observed error and suggest one check. Passage: {body(GUIDES[event.code])}"
+                )
         if (
             "guide" not in report
-            or counts != {"model": 2, "tool": 1}
+            or audit != ["model", "tool", "model"]
             or result.stop_reason != "end_turn"
         ):
             return {**report, "reason": "missing_or_incomplete_tool_result"}

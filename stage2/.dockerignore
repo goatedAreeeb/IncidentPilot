@@ -2,4 +2,5 @@
 !*.py
 !guides.json
 !requirements.txt
+!constraints.txt
 !Dockerfile

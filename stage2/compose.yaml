@@ -66,13 +66,27 @@ services:
         ollama list
   investigator:
     <<: *python
-    build: .
+    build:
+      context: .
+      target: lab
     environment:
       PILOT_PASSWORD: ${PILOT_PASSWORD}
+    depends_on:
+      db: {condition: service_healthy}
+      models: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/ping',timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  fixture:
+    <<: *python
+    command: ["python","-m","stage2.lab"]
+    environment:
       FIXTURE_PASSWORD: ${FIXTURE_PASSWORD}
     depends_on:
       catalog: {condition: service_healthy}
-      models: {condition: service_healthy}
+      investigator: {condition: service_healthy}
 networks:
   lab: {internal: true}
   acquisition: {}

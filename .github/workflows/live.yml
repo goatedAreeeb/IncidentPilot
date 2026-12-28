@@ -1,7 +1,7 @@
 name: PostgreSQL and Strands
 on:
   push:
-    paths: ['stage2/**', '.github/workflows/live.yml', 'tests/stage2/**']
+    paths: ['stage2/**', '.github/workflows/live.yml', 'infra/agentcore.yaml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,13 +29,20 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose build investigator
+          docker build --target agentcore -t incidentpilot-runtime:ci stage2
+          docker run --rm --network=none incidentpilot-runtime:ci python -c "from stage2.runtime import app; import importlib.util as u; assert not u.find_spec('stage2.lab')"
       - name: Acquire the two public models without access to the lab
         run: docker compose run --rm --no-deps -T download > /dev/null 2> "$RUNNER_TEMP/acquire.log" || { tail -c 600 "$RUNNER_TEMP/acquire.log"; exit 1; }
       - name: Run the isolated inventory incident
         run: |
-          docker compose up -d --wait db catalog models
-          docker compose run --rm --no-deps -T investigator
+          docker compose up -d --wait db catalog models investigator
+          docker compose run --rm --no-deps -T fixture
           docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT report->>'status',count(*) FROM pilot.reports GROUP BY 1 ORDER BY 1"
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.guides')" = 16
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.reports')" = 3
+      - name: Inspect service health after failure
+        if: failure()
+        run: docker compose logs --tail 15 investigator catalog
       - name: Shut down the isolated lab
         if: always()
         run: docker compose down --volumes

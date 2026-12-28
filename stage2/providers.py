@@ -9,6 +9,10 @@ LOCAL = "http://models:11434"
 EMBED = "all-minilm:22m"
 CHAT = "qwen2.5:1.5b-instruct"
 TITAN = "amazon.titan-embed-text-v2:0"
+PINNED = {
+    EMBED: "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+    CHAT: "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+}
 
 
 class Local:
@@ -19,6 +23,9 @@ class Local:
         response = self.http.get("/api/tags")
         response.raise_for_status()
         tags = {x["name"]: x["digest"] for x in response.json()["models"]}
+        if any(tags.get(name) != sha for name, sha in PINNED.items()):
+            self.http.close()
+            raise ValueError("unexpected model digest")
         self.encoder = EMBED + "@" + tags[EMBED]
         self.name = CHAT + "@" + tags[CHAT]
 

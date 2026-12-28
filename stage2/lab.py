@@ -1,18 +1,13 @@
 """Exercise a real, reversible lock on the isolated laboratory inventory table only."""
 
-import asyncio
 import json
 import os
-from contextlib import closing
-from time import perf_counter
+from dataclasses import asdict
 
 import httpx
 import psycopg
 
 from stage2.evidence import Observation
-from stage2.investigate import investigate
-from stage2.providers import Local
-from stage2.store import Index
 
 
 def observe() -> Observation:
@@ -46,39 +41,26 @@ def sample() -> tuple[Observation, Observation, Observation]:
 
 
 def run() -> None:
-    with (
-        closing(Local()) as models,
-        psycopg.connect(
-            host="db",
-            dbname="pilot_lab",
-            user="investigator",
-            password=os.environ["PILOT_PASSWORD"],
-            autocommit=True,
-            connect_timeout=3,
-            options="-c statement_timeout=4000",
-        ) as db,
-    ):
-        index = Index(db, models.encoder, models.dimension, models.embed)
-        print(
-            "PostgreSQL",
-            db.info.server_version,
-            "pgvector",
-            db.execute("SELECT extversion FROM pg_extension WHERE extname='vector'").fetchone()[0],
-            "new vectors",
-            index.populate(),
-            flush=True,
-        )
-        before, during, after = sample()
-        for event in (before, during, after):
-            start = perf_counter()
-            report = asyncio.run(investigate(event, index, models))
-            report["investigation_ms"] = round((perf_counter() - start) * 1000)
-            index.save(report)
-            print(json.dumps(report, sort_keys=True), flush=True)
-            if event == during and report["status"] != "review":
-                raise RuntimeError("no grounded draft from the live agent")
-            if event != during and (report["audit"] or report["status"] != "healthy"):
-                raise RuntimeError("unexpected investigation on control")
+    before, during, after = sample()
+    endpoint = "http://investigator:8080/invocations"
+    for event in (before, during, after):
+        result = httpx.post(endpoint, json=asdict(event), timeout=165, trust_env=False)
+        result.raise_for_status()
+        report = result.json()
+        print(json.dumps(report, sort_keys=True), flush=True)
+        if report["evidence"] != asdict(event):
+            raise RuntimeError("mismatched observation")
+        if event == during and (
+            report["status"] != "review"
+            or report["guide"]["id"] != "pg-55P03"
+            or report["audit"] != ["model", "tool", "model"]
+        ):
+            raise RuntimeError("no grounded draft from the live agent")
+        if event != during and (report["audit"] or report["status"] != "healthy"):
+            raise RuntimeError("unexpected investigation on control")
+    duplicate = httpx.post(endpoint, json=asdict(during), timeout=10, trust_env=False)
+    if duplicate.status_code != 409:
+        raise RuntimeError("duplicate trace was not rejected")
 
 
 if __name__ == "__main__":

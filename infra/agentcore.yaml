@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private IncidentPilot Strands runtime with an existing execution role and PostgreSQL database.
+Parameters:
+  RuntimeName:
+    Type: String
+    AllowedPattern: '[A-Za-z][A-Za-z0-9_]{0,47}'
+  ImageUri:
+    Type: String
+    Description: Regional private ECR ARM64 image URI with immutable tag
+    AllowedPattern: '[0-9]{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com/[a-z0-9_./-]+:[A-Za-z0-9_.-]+'
+  ExecutionRoleArn:
+    Type: String
+    AllowedPattern: 'arn:aws:iam::[0-9]{12}:role/.+'
+  PrivateSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+  AgentSecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  DatabaseHost:
+    Type: String
+    AllowedPattern: '[a-z0-9.-]+\.rds\.amazonaws\.com'
+  DatabaseName:
+    Type: String
+    AllowedPattern: '[a-z][a-z0-9_]{0,62}'
+  DatabaseSecretArn:
+    Type: String
+    AllowedPattern: 'arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:.+'
+  ChatModelId:
+    Type: String
+    Description: Approved tool-capable regional Bedrock Converse model or inference profile
+    AllowedPattern: '[a-zA-Z0-9.:-]+'
+  EnableInference:
+    Type: String
+    AllowedValues: ['false','true']
+    Default: 'false'
+Resources:
+  PilotRuntime:
+    Type: AWS::BedrockAgentCore::Runtime
+    Properties:
+      AgentRuntimeName: !Ref RuntimeName
+      AgentRuntimeArtifact:
+        ContainerConfiguration:
+          ContainerUri: !Ref ImageUri
+      RoleArn: !Ref ExecutionRoleArn
+      ProtocolConfiguration: HTTP
+      NetworkConfiguration:
+        NetworkMode: VPC
+        NetworkModeConfig:
+          SecurityGroups: [!Ref AgentSecurityGroup]
+          Subnets: !Ref PrivateSubnets
+      EnvironmentVariables:
+        ENABLE_BEDROCK: !Ref EnableInference
+        BEDROCK_MODEL_ID: !Ref ChatModelId
+        PILOT_DB_HOST: !Ref DatabaseHost
+        PILOT_DB_NAME: !Ref DatabaseName
+        PILOT_SECRET_ARN: !Ref DatabaseSecretArn
+Outputs:
+  AgentRuntimeArn:
+    Value: !GetAtt PilotRuntime.AgentRuntimeArn

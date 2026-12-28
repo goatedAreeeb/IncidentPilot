@@ -9,7 +9,8 @@ The [public telemetry benchmark](../experiments/CLOUDWATCH.md) measures detectio
 | Boundary | Required check | Evidence |
 | --- | --- | --- |
 | Operator and observation | Reject unexpected fields, tampered guides and malformed vectors. Clean up only the generated Compose project after failure. | `tests/unit/test_stage2_contract.py` and `tests/unit/test_lab_runner.py` |
-| HTTP and tools | Enforce admission and input limits, redact exceptions and verify ranking fusion. | Six tests in `stage2/test_runtime.py` in the lab image |
+| HTTP and tools | Enforce admission and input limits, redact exceptions, verify ranking fusion and prevent searches after an unsupported model choice. | `stage2/test_runtime.py` in the lab image |
+| Cancellation diagnosis | Separate two 57014 cases from observed wait samples, retain the original code, refuse mixed signals and abstain without a matching trace. | [Protocol](../benchmarks/CANCELLATION_PROTOCOL.md), [results](../experiments/CANCELLATIONS.md) and `tests/unit/test_waits.py` |
 | Real fault | Healthy, lock error and recovery. The failed read must reach review with guide 55P03. A duplicate must return 409. | [Hosted lab](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52255574756) |
 | Deployment artifact | Lint the template, verify private image contents, disabled invocation, SDK request shape, role and TLS. | [ARM64 job](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52256425046/job/161599622372) with network disabled during tests |
 

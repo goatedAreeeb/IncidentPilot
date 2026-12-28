@@ -10,6 +10,7 @@
 | `scripts/run_lab.py`, `.github/workflows/live.yml` | Disposable Compose project and hosted checks |
 | `infra/agentcore.yaml` | CloudFormation definition for an optional private runtime |
 | `benchmarks/cloudwatch.py`, `configs/nab-cpu-v1.json` | Versioned public CPU experiment and data acquisition |
+| `benchmarks/cancellations.py`, `benchmarks/CANCELLATION_PROTOCOL.md` | Offline scoring of the lab's ordered observation artifact against two routing baselines |
 | `src/incidentpilot/__main__.py` | CLI for replay, demo, evaluation, local HTTP and explicit decisions |
 | `src/incidentpilot/config.py`, `testbed.py`, `storage.py` | Simulation, constants, hashing and artifact writes |
 | `src/incidentpilot/ingest/schema.py` | Event validation and lossy redaction |

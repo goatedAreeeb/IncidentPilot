@@ -14,15 +14,38 @@ python scripts/run_lab.py
 
 The [runner](../scripts/run_lab.py) prepares random passwords and a fresh Compose project. It builds the lab image and downloads two models in a separate container that cannot access the lab network. The [Compose file](../stage2/compose.yaml) exposes no host ports. The database uses temporary storage. The runner removes that project's containers and model volume on normal or error exit. Images remain cached. Downloads need internet and several GB of free disk space. Run one checkout at a time because the local lab image tag is shared.
 
-For a hosted run, select **Run workflow** on [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) from the default branch. Anyone with a checkout can run the same containers locally. A successful hosted run publishes `incidentpilot-live` for 14 days. Open `observations.jsonl` to inspect three reports and `retrieval.json` to compare the search rankings. The [measured example](../experiments/STAGE2_LAB.md) remains available in Git. The hosted runner is disposable.
+For a hosted run, select **Run workflow** on [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) from the default branch. The workflow publishes `incidentpilot-live` for 14 days. Inspect the six reports in `observations.jsonl` and the search rankings in `retrieval.json`. The [first lab measurements](../experiments/STAGE2_LAB.md) and the [cancellation study](../experiments/CANCELLATIONS.md) remain in Git.
 
 ### How to read the result
 
-1. The [catalog](../stage2/catalog.py) reads one inventory row with a reader role. A separate [fixture](../stage2/lab.py) holds a table lock only for the second read and rolls back in a finally block. The fixture verifies healthy, lock unavailable and healthy responses before sending observations to the investigator. It has no configurable target and is excluded from the cloud image.
-2. The [runtime](../stage2/runtime.py) accepts only a trace ID, known SQLSTATE, elapsed milliseconds and corresponding HTTP status. It claims a trace once in PostgreSQL. Healthy requests bypass generation and retrieval. A failed trace gets a scoped, read-only Strands tool. There is no SQL, shell, generic URL or remediation tool.
-3. The [index](../stage2/store.py) binds every passage to the corpus hash and encoder. It stores actual embedding vectors in pgvector. Exact cosine distance and PostgreSQL full-text search contribute five candidates each. Reciprocal rank fusion keeps three. The observed identifier must be present. Only a matching, locally verified passage can support a draft. A few dozen vectors do not justify an approximate index.
-4. [Strands](../stage2/investigate.py) lets the model request the search. If the model skips it, the application discards that reply, executes the same registered tool and gives the verified text to a writer. Inspect `retrieval_route` to distinguish model selection from an enforced read. The model has at most two turns and one tool read. Unsupported or unsafe drafts become partial reports. Observed facts, the guide and unverified prose occupy separate fields. The lexical filter cannot prove factual accuracy. A person must review any draft.
-5. The investigator writes a report but cannot read the report history or modify the catalog. The CI job checks three database reports, 16 vectors and HTTP 409 on duplicate delivery. It runs a separate text-only search comparison without passing SQLSTATE or guide titles. The [CPU experiment](../experiments/CLOUDWATCH.md) measures anomaly detection independently. No CPU alert is passed off as a diagnosed incident.
+`diagnostics.json` compares the model's selected checks with a fixed code lookup and with the evidence rule. To recompute it locally, extract the workflow artifact to `artifacts/live` and run `python -m benchmarks.cancellations artifacts/live/observations.jsonl`. The scorer uses the ordered fixture labels. It needs neither Docker nor model weights.
+
+| Request | Expected evidence | Expected outcome |
+| --- | --- | --- |
+| Initial stock read | SQLSTATE 00000 | Healthy, no model calls |
+| Stock read during exclusive lock | SQLSTATE 55P03 after the lock timeout | Lock guide and draft for review |
+| Timed read with the lock held | SQLSTATE 57014, relation wait with a blocker | Inspect locks, using pg-55P03 as a diagnostic reference |
+| Same timed read after rollback | SQLSTATE 57014, PgSleep without a blocker | Inspect duration, using pg-57014 |
+| Final stock read | SQLSTATE 00000 | Healthy, no model calls |
+| Negative control using a new trace | Same error and timing as the blocked cancellation, no matching samples | Partial report, no search or model calls |
+
+The last row is a constructed control. The first five rows come from real HTTP requests. Repeating the original lock trace must return 409. The [fixture](../stage2/lab.py) releases its lock before the investigator starts. The agent cannot modify the catalog or replay a command.
+
+### Why collect samples during the failure?
+
+The [catalog](../stage2/catalog.py) runs the same timed query twice. Both requests have a 400 ms statement deadline and include a one-second delay in their projection. A second connection samples the active backend up to twelve times at about 20 ms intervals. A waiting table read cannot begin the delay until it acquires its lock. After rollback the read can reach the delay. See the PostgreSQL [wait event definitions](https://www.postgresql.org/docs/16/monitoring-stats.html) and [blocking information](https://www.postgresql.org/docs/16/functions-info.html).
+
+The catalog saves counts before returning. The [runtime](../stage2/runtime.py) accepts only a hex UUID4, SQLSTATE, elapsed milliseconds and HTTP status. It claims a trace once. In the lab, a restricted [database function](../stage2/lab.sql) looks up the counters for an outstanding claim with the same trace and elapsed time. The investigator has no direct read privilege on the table. It cannot recover the samples after writing the report. Empty, weak or contradictory samples stop the investigation. The cloud adapter has no such source and abstains on 57014.
+
+### What the model decides
+
+For cancellations, Qwen sees a short description of the observed waits. It chooses LOCK, DELAY or UNKNOWN. An independent [validator](../stage2/waits.py) requires at least two matching samples with no competing signal. An invalid answer or disagreement stops before retrieval. A valid answer selects a fixed, parameterless Strands tool. The application dispatches that tool. No model text becomes a query or function name.
+
+The [index](../stage2/store.py) binds each passage to a corpus hash and encoder. Exact cosine distance and full-text search return up to five candidates each. Reciprocal rank fusion keeps three. For cancellations the search uses descriptive text without the answer code. The matching guide must appear in the top three. The report keeps the original observation, the wait citation, the model choice, the ranked scores and the guide version separate.
+
+Only after verification does the writer receive a short description of the observed wait and the retrieved diagnostic check. Its prompt asks it to retain the first sentence and suggest a next check. The application rejects unsupported identifiers, conflicting wait terms and certain unsafe text. It does not guarantee verbatim reproduction or factual accuracy. A person must review the result. The model's first choice is scored separately from draft acceptance.
+
+The original 55P03 path still permits one model-initiated guide search or a mandatory read if the first answer bypasses retrieval. Each path allows at most two model turns and one guide search. Cancellations add one trace lookup. The 16-question retrieval comparison and [public CPU study](../experiments/CLOUDWATCH.md) remain independent of this diagnostic check.
 
 ### Failure handling
 

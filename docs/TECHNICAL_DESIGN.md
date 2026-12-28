@@ -6,6 +6,8 @@
 
 The [service and runtime design](STAGE_2.md) describes the separate Strands application, pgvector store, local model server and proposed private hosting. Its HTTP and data boundaries are independent of the offline console.
 
+The [cancellation path](../stage2/investigate.py) uses a typed wait summary collected at query time. The model selects a diagnostic from an allowlist. A separate rule must corroborate that choice before the runtime dispatches a Strands tool. A matching diagnostic guide may have a different code from the original error. The report keeps both identifiers. Missing samples, contradictory evidence and a rejected draft produce explicit partial results.
+
 ## Implemented offline flow
 
 The [local architecture](LOCAL_ARCHITECTURE.md) takes precedence for current behavior. The simulator, strict ingestion, window detectors, evidence ranker, bounded tools and local retrieval feed a shared report verifier. The offline CLI exports HTML and JSON. The optional [FastAPI console](API_CONTRACT.md) adds session-scoped jobs, timeline views, cited source queries and decisions through the SQLite ledger. Only `serve` opens a listening port. The broader service architecture below remains a proposal.

@@ -4,6 +4,8 @@
 
 ## Stage 2 boundaries
 
+The disposable catalog samples only its own request backend. Its role can read inventory and insert bounded counters. The investigator cannot list these counters. A database function restricted to the investigator resolves a claimed UUID and elapsed time only while the report is outstanding. No caller can submit counters via HTTP. A random trace is a correlation key, not proof of identity. This testbed assumes trusted internal callers. The cloud image has no wait collector and returns a partial result for cancellations.
+
 The [Stage 2 runtime](STAGE_2.md) accepts a four-field observation on a private network. It rejects raw logs, free text, additional keys and unknown codes. The lab's read-only tool cannot access the fault fixture or choose a destination. The application stores trace claims, guide vectors and reports under a dedicated role. The runtime cannot list prior reports. Model prose is untrusted even after filtering. CI artifacts contain only controlled lab observations and public development rankings. Do not publish real customer traces in this workflow. The offline cloud checks do not establish IAM isolation in an actual account.
 
 ## Offline simulator scope and assets

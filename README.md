@@ -2,11 +2,13 @@
 
 IncidentPilot investigates service failures and separates measured evidence from a model's explanation. Its live lab reproduces a PostgreSQL incident with a real HTTP service. The original offline console lets you explore synthetic cases with known causes. Production sign-off is open.
 
-## Start with a real database incident
+## Diagnose two requests with the same error
 
 **Cost policy.** Run the lab without cloud credits. The [project rules](AGENTS.md#cost-policy-for-every-step) prohibit plan upgrades and recurring charges. Cloud provisioning and model access are disabled by default.
 
-A catalog request stalls behind a table lock. PostgreSQL raises `55P03`. An [AWS Strands](https://github.com/strands-agents/sdk-python) agent consults versioned troubleshooting notes in PostgreSQL with pgvector and drafts a response with Qwen. The lab observes the service recover after the fixture releases the lock. The agent cannot release it.
+Two inventory requests return HTTP 503 and PostgreSQL code `57014` at the same deadline. One read had a confirmed blocker. The other was sleeping inside PostgreSQL. The lab captures the waits while the queries run, so the investigator can still distinguish them after the lock is gone.
+
+Qwen chooses a diagnostic from those observations. The [AWS Strands](https://github.com/strands-agents/sdk-python) workflow checks the choice against the trace before it runs a read-only tool. The tool retrieves versioned guidance using PostgreSQL full-text search and pgvector. Without matching evidence, the investigator must abstain. The fixture alone controls the lock.
 
 Run [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) on GitHub Actions or start Docker with Linux containers and run this from the repository root with Python 3.12.
 
@@ -14,7 +16,7 @@ Run [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actio
 python scripts/run_lab.py
 ```
 
-The first run downloads container images and two models. No cloud keys are needed. The runner prints three observations and a retrieval comparison, then removes its disposable database and model volume. See the [lab and private deployment guide](docs/STAGE_2.md) and [measurements](experiments/STAGE2_LAB.md). AWS hosting remains unverified.
+The first run downloads container images and two models. No cloud keys are needed. The runner prints five service observations, one missing-evidence control and a retrieval comparison, then removes its disposable database and model volume. See the [operator guide](docs/STAGE_2.md), [cancellation study](experiments/CANCELLATIONS.md) and [original lock experiment](experiments/STAGE2_LAB.md). AWS hosting remains unverified.
 
 In a separate [public CloudWatch experiment](experiments/CLOUDWATCH.md), we tested two detectors on 40,320 EC2 and RDS measurements. Both generated too many unmatched alarms to drive an on-call agent.
 

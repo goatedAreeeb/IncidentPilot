@@ -1,0 +1,268 @@
+{
+  "calibration": 8060,
+  "details": [
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "51e936d3cdf99f3366678929f44cd949528f972a6dec6ef278ccc58e87da2f51",
+          "fn": 0,
+          "fp": 59,
+          "tp": 2
+        },
+        "mad": {
+          "episode_digest": "8b869199452218dd099eb6b865a506635139c468ac18cda0625b3a90298ffb0d",
+          "fn": 1,
+          "fp": 11,
+          "tp": 1
+        }
+      },
+      "excluded": 0,
+      "file": "ec2_cpu_utilization_24ae8d",
+      "labels": 2,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "2f9ac401d2473bcb2d913be6992402a0fdbc9463d817616444f604a812d1d1ec",
+          "fn": 0,
+          "fp": 8,
+          "tp": 2
+        },
+        "mad": {
+          "episode_digest": "fa2c58e6ae83a2600c32cf1c5f943386e3013e84707712714c6522eb9fb92ad7",
+          "fn": 0,
+          "fp": 3,
+          "tp": 2
+        }
+      },
+      "excluded": 0,
+      "file": "ec2_cpu_utilization_53ea38",
+      "labels": 2,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "7084eaa8809fdbd034f9b1aeb4fca125ca52be474d2fe6e2e8a72a3273be630d",
+          "fn": 0,
+          "fp": 106,
+          "tp": 2
+        },
+        "mad": {
+          "episode_digest": "df5b809bc3d8a7e3b5f9be112e4a9612e44c52746564784f3ea18c16bfa85992",
+          "fn": 1,
+          "fp": 0,
+          "tp": 1
+        }
+      },
+      "excluded": 0,
+      "file": "ec2_cpu_utilization_5f5533",
+      "labels": 2,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "25ed9b1f951580e5f484152c3f032b56976cf4fc5e3d10682f369d1a139c3ea2",
+          "fn": 0,
+          "fp": 17,
+          "tp": 1
+        },
+        "mad": {
+          "episode_digest": "d919d8400a2df84b9a12e861239689b0f287afaecfd9167ddb351a493858fcd5",
+          "fn": 0,
+          "fp": 91,
+          "tp": 1
+        }
+      },
+      "excluded": 0,
+      "file": "ec2_cpu_utilization_77c1ca",
+      "labels": 1,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "ac9c23cdbfc12bd6db2937a633450e3a1443eceefb070956f4039fdca7a91172",
+          "fn": 0,
+          "fp": 80,
+          "tp": 1
+        },
+        "mad": {
+          "episode_digest": "ef6233d8da26e67db35a538c5dfef95c4b433a2a438ddb8816d504e2247dbd61",
+          "fn": 0,
+          "fp": 7,
+          "tp": 1
+        }
+      },
+      "excluded": 0,
+      "file": "ec2_cpu_utilization_825cc2",
+      "labels": 1,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "dc86c45bbd83a28b22857e23ff35d92048bebd0230556d87d0bb77fdcb4bcdcd",
+          "fn": 0,
+          "fp": 1,
+          "tp": 1
+        },
+        "mad": {
+          "episode_digest": "d7cb611efb10c9f7a6b2400217d7cdeacf59b011a58ce17b7ebec1ac9e1786f2",
+          "fn": 0,
+          "fp": 1,
+          "tp": 1
+        }
+      },
+      "excluded": 0,
+      "file": "ec2_cpu_utilization_ac20cd",
+      "labels": 1,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "3286ed776014310de2ad81cd5ea9068092d79eec4bb4e49d681301cd14ea3709",
+          "fn": 0,
+          "fp": 23,
+          "tp": 0
+        },
+        "mad": {
+          "episode_digest": "da7d92750a26989ef9610cc6cfce7f352cda056701433f02ecb1ccc27a7bc952",
+          "fn": 0,
+          "fp": 11,
+          "tp": 0
+        }
+      },
+      "excluded": 0,
+      "file": "ec2_cpu_utilization_c6585a",
+      "labels": 0,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "c51d67abc942774bc965718a4c38b91f72a69fef9972e2bddb5714dd873f0e4b",
+          "fn": 1,
+          "fp": 16,
+          "tp": 1
+        },
+        "mad": {
+          "episode_digest": "125fc106e66421fded1daf9f335a66337e22b53dd0555a4215b4202552691f44",
+          "fn": 0,
+          "fp": 237,
+          "tp": 2
+        }
+      },
+      "excluded": 1,
+      "file": "ec2_cpu_utilization_fe7f93",
+      "labels": 2,
+      "observations": 4032,
+      "scored": 3199
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "2f537e389e4fabf4f1f6e9456da6777612d328a652e7c9cdc1ac70203a1035d2",
+          "fn": 0,
+          "fp": 96,
+          "tp": 2
+        },
+        "mad": {
+          "episode_digest": "f61e42c120fe87c74ab9b8be533ff93fa69533398585971ec65241de64c2cd6a",
+          "fn": 1,
+          "fp": 2,
+          "tp": 1
+        }
+      },
+      "excluded": 0,
+      "file": "rds_cpu_utilization_cc0c53",
+      "labels": 2,
+      "observations": 4032,
+      "scored": 3226
+    },
+    {
+      "calibration": 806,
+      "detectors": {
+        "isolation_forest": {
+          "episode_digest": "0be7d0ae3e4b64ee80021f38b1a7b962b15a589d636595069b8366a6c39f85a1",
+          "fn": 0,
+          "fp": 314,
+          "tp": 2
+        },
+        "mad": {
+          "episode_digest": "309c0ccd2f4d153c0b8e6e447818416e4f71c0cae108c332afa37ac652f6172f",
+          "fn": 0,
+          "fp": 230,
+          "tp": 2
+        }
+      },
+      "excluded": 0,
+      "file": "rds_cpu_utilization_e47b3b",
+      "labels": 2,
+      "observations": 4032,
+      "scored": 3226
+    }
+  ],
+  "environment": {
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 16,
+    "packages": {
+      "joblib": "1.5.3",
+      "numpy": "1.26.4",
+      "scikit-learn": "1.5.0",
+      "scipy": "1.17.1",
+      "threadpoolctl": "3.6.0"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.8"
+  },
+  "excluded": 1,
+  "experiment": "nab-cpu-v1",
+  "labels": 15,
+  "manifest": "0e38408b3d4d662c9604a226f71550d437a8a97fe0d0ac476deb048c13a0df98",
+  "metrics": {
+    "isolation_forest": {
+      "f1": 0.037383177570093455,
+      "fn": 1,
+      "fp": 720,
+      "precision": 0.01907356948228883,
+      "recall": 0.9333333333333333,
+      "tp": 14
+    },
+    "mad": {
+      "f1": 0.03870967741935484,
+      "fn": 3,
+      "fp": 593,
+      "precision": 0.019834710743801654,
+      "recall": 0.8,
+      "tp": 12
+    }
+  },
+  "observations": 40320,
+  "predictions": "04819bbfd1b44d57962356e822d2cd85f7d321939d6a995381e5f0f61f269bca",
+  "revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+  "scored": 32233,
+  "seconds": 0.642,
+  "seed": 73,
+  "series": 10,
+  "source": "a616b22668803bbfc0a213f8eec367e1be8534f07a18941bfb2f0672c84b31ca"
+}

@@ -1,5 +1,8 @@
 name: Offline pipeline
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: offline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -16,6 +19,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12.8"
+          cache: pip
+          cache-dependency-path: requirements-*.lock
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "20.20.2"
@@ -27,8 +32,12 @@ jobs:
       - run: python -m incidentpilot replay db-pool --seed 42
       - run: python -m incidentpilot demo db-pool --seed 42
       - run: python benchmarks/evaluate_console.py
-      - name: Exercise the development policy comparison
-        run: python -m benchmarks.evaluate_policy --split development
+      # The development export and frozen digest run in test_policy_study.
+      - name: Independently verify public CloudWatch data and prediction digest
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -m benchmarks.cloudwatch --fetch
+          python -c "import json,pathlib; f=lambda p: json.loads(pathlib.Path(p+'/nab-cpu-v1.json').read_text()); assert f('artifacts')['predictions']==f('experiments')['predictions']"
       - name: Install browser test dependencies
         run: |
           python -m pip install -r requirements-browser.lock

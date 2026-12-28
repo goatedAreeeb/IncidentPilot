@@ -1,0 +1,18 @@
+{
+  "repository": "numenta/NAB",
+  "revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+  "git_blobs": {
+    "data/realAWSCloudwatch/ec2_cpu_utilization_24ae8d.csv": "9185706041f377320d8fa45cbfb8097ac64e322b",
+    "data/realAWSCloudwatch/ec2_cpu_utilization_53ea38.csv": "06695ff205cd31ffb851150a1c4b583019f53bf1",
+    "data/realAWSCloudwatch/ec2_cpu_utilization_5f5533.csv": "071ec4bf080a9924d6eed6f212131c232db8c79f",
+    "data/realAWSCloudwatch/ec2_cpu_utilization_77c1ca.csv": "f4b3da1f21dbf8a93d97dd122cbf7a2551eff74d",
+    "data/realAWSCloudwatch/ec2_cpu_utilization_825cc2.csv": "db8b7dc9173f4d8c0c230bf2f78e85f586886e71",
+    "data/realAWSCloudwatch/ec2_cpu_utilization_ac20cd.csv": "7d3486c1d8e298eef224efe99a700180a1bf309c",
+    "data/realAWSCloudwatch/ec2_cpu_utilization_c6585a.csv": "fadc9eac5cd59da043227c0a5b511bf98f44d671",
+    "data/realAWSCloudwatch/ec2_cpu_utilization_fe7f93.csv": "ccb3fcd10d5600ac4f141c7bab77b6352dfe2bb0",
+    "data/realAWSCloudwatch/rds_cpu_utilization_cc0c53.csv": "0150dd6dc2e5f26b58088ad474f0847db6e03f87",
+    "data/realAWSCloudwatch/rds_cpu_utilization_e47b3b.csv": "8b77293179b0a96428375226bc09587bb4ecd1b5",
+    "labels/combined_windows.json": "2f1be355750a2fefa8d781215d3275fda3d83d23",
+    "LICENSE.txt": "f642fb258143607f962ea2b304ae6abc77284bcc"
+  }
+}

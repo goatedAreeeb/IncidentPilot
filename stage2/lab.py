@@ -92,9 +92,7 @@ def run() -> None:
     if duplicate.status_code != 409:
         raise RuntimeError("duplicate trace was not rejected")
     if failures:
-        raise RuntimeError(
-            "unsupported or incomplete investigations " + ", ".join(failures)
-        )
+        raise RuntimeError("unsupported or incomplete investigations " + ", ".join(failures))
 
 
 if __name__ == "__main__":

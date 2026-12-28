@@ -1,7 +1,7 @@
 name: PostgreSQL and Strands
 on:
   push:
-    paths: ['stage2/**', '.github/workflows/live.yml', 'infra/agentcore.yaml', 'infra/test_cloud_policy.py']
+    paths: ['stage2/**', 'benchmarks/cancellations.py', '.github/workflows/live.yml', 'infra/agentcore.yaml', 'infra/test_cloud_policy.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -64,6 +64,7 @@ jobs:
           mkdir -p artifacts/live
           set -o pipefail
           docker compose run --rm --no-deps -T fixture | tee artifacts/live/observations.jsonl
+          python3 -m benchmarks.cancellations artifacts/live/observations.jsonl | tee artifacts/live/diagnostics.json
           docker compose run --rm --no-deps -T investigator python -m stage2.retrieval_eval | tee artifacts/live/retrieval.json
           docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT report->>'status',count(*) FROM pilot.reports GROUP BY 1 ORDER BY 1"
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.guides')" = 16

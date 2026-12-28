@@ -72,6 +72,8 @@ def cancellation_draft(text: str, choice: Check) -> str:
     contention = {"lock", "locks", "blocked", "blocking", "blocker", "blockers", "locking"}
     delays = {"sleep", "sleeping", "delay", "pgsleep", "delayed"}
     required, excluded = (contention, delays) if choice is Check.LOCK else (delays, contention)
-    if not words & required or words & (excluded | {"deadlock", "deadlocks"}):
-        raise DraftRejected("unsupported_wait")
+    if not words & required:
+        raise DraftRejected("missing_wait")
+    if words & (excluded | {"deadlock", "deadlocks"}):
+        raise DraftRejected("conflicting_wait")
     return normalized

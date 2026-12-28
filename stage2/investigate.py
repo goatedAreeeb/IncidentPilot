@@ -89,11 +89,11 @@ async def investigate(
                     model=provider.model(),
                     callback_handler=None,
                     retry_strategy=None,
-                    system_prompt="Explain the PostgreSQL observation using only the verified passage. Write two short English sentences in plain text. No commands, numbers, identifiers or Markdown.",
+                    system_prompt="You write concise notes for a database engineer. Reply in plain English in at most 35 words. Write one sentence describing the observed symptom and one sentence proposing a check from the passage. No lists, commands or speculation.",
                 )
                 writer.add_hook(limit, BeforeModelCallEvent)
                 result = await writer.invoke_async(
-                    f"Explain this {guide.title.lower()} error and suggest one diagnostic check. Passage: {guide.fact} {guide.check}"
+                    f"Symptom: {guide.fact}\nDiagnostic guidance: {guide.check}\nWrite a brief two-sentence note."
                 )
         if (
             "guide" not in report
@@ -201,9 +201,15 @@ async def investigate_cancellation(
     await asyncio.to_thread(call)
     if "guide" not in report:
         return {**report, "reason": "missing_tool_result"}
+    focus = "lock" if check is Check.LOCK else "delay"
+    finding = (
+        "The statement was cancelled while waiting on a relation lock."
+        if check is Check.LOCK
+        else "The statement was cancelled during a sleep delay."
+    )
     draft = await ask(
-        "Write two short plain English sentences. Explain why the statement was cancelled using only the observed wait. Suggest one check from the guide. No commands, identifiers, or numbers.",
-        f"The statement was cancelled. Observed: {samples.describe()}. Guide: {report['guide']['check']}",
+        "Write a database incident note in plain English. Keep the first sentence exactly as supplied. Add one short sentence suggesting a check from the guidance. Stay under 35 words. Do not discuss alternatives or issue commands.",
+        f"First sentence: {finding}\nGuidance for the {focus}: {report['guide']['check']}\nReturn just the two sentences.",
     )
     if not draft:
         return {**report, "reason": "incomplete_draft"}

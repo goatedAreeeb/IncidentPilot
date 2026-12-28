@@ -89,8 +89,10 @@ def advisory(text: str, code: str) -> str:
     guide = GUIDES[code]
     clean = " ".join(text.translate(_PUNCTUATION).split())
     clean = re.sub(r"\x60" + re.escape(code) + r"\x60", code, clean)
-    if not 12 <= len(clean) <= 480:
-        raise DraftRejected("length")
+    if len(clean) < 12:
+        raise DraftRejected("too_short")
+    if len(clean) > 480:
+        raise DraftRejected("too_long")
     if not clean.isascii() or not clean.isprintable():
         raise DraftRejected("characters")
     if re.search(

@@ -70,13 +70,29 @@ class DraftRejected(ValueError):
     """Only a fixed category may leave the validation boundary."""
 
 
+_PUNCTUATION = str.maketrans(
+    {
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u2013": "-",
+        "\u2014": "-",
+    }
+)
+
+
 def advisory(text: str, code: str) -> str:
     """Keep generated text completely separate from verified facts and action inputs."""
     guide = GUIDES[code]
-    clean = " ".join(text.split())
+    clean = " ".join(text.translate(_PUNCTUATION).split())
     clean = re.sub(r"\x60" + re.escape(code) + r"\x60", code, clean)
-    if not 12 <= len(clean) <= 480 or not clean.isascii():
-        raise DraftRejected("format")
+    if not 12 <= len(clean) <= 480:
+        raise DraftRejected("length")
+    if not clean.isascii() or not clean.isprintable():
+        raise DraftRejected("characters")
     if re.search(
         r"(?i)(password|ignore previous|https?:|execute|delete|truncate|restart|drop|terminate|kill|sudo|shell|token|secret|credential|\b(update|alter|grant|insert|revoke|rollback|commit|run)\b|[<>\x60{}$;])",
         clean,

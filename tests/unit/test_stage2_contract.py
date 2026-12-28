@@ -39,6 +39,17 @@ class EnvelopeTests(unittest.TestCase):
         for n in (256, 384):
             self.assertEqual(len(json.loads(vector([1.0] * n, n))), n)
 
+    def test_normalize_typography_without_hiding_unsafe_characters(self):
+        text = "The blocker\u2019s age\u2014check it against the lock wait."
+        self.assertEqual(
+            advisory(text, "55P03"), "The blocker's age-check it against the lock wait."
+        )
+        for symbol in ("\u202e", "\x00", "\u200b", "\u0435"):
+            with self.subTest(symbol=symbol), self.assertRaisesRegex(ValueError, "characters"):
+                advisory("The lock wait was interrupted." + symbol, "55P03")
+        with self.assertRaisesRegex(ValueError, "unsafe_text"):
+            advisory("Lock timeout\u2014restart the server.", "55P03")
+
     def test_draft_rejection(self):
         self.assertIn("55P03", advisory("SQLSTATE 55P03 indicates a lock wait.", "55P03"))
         draft = "Compare the lock wait to the age of blocking transactions."

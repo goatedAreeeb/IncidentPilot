@@ -64,7 +64,7 @@ def run() -> None:
             or report["guide"]["id"] != "pg-55P03"
             or report["audit"] != ["model", "tool", "model"]
         ):
-            raise RuntimeError("no grounded draft from the live agent")
+            failures.append("lock timeout")
         if event.code == "00000" and (report["audit"] or report["status"] != "healthy"):
             raise RuntimeError("unexpected investigation on control")
         if event == unknown and (
@@ -93,7 +93,7 @@ def run() -> None:
         raise RuntimeError("duplicate trace was not rejected")
     if failures:
         raise RuntimeError(
-            "unsupported or incomplete cancellation investigations " + ", ".join(failures)
+            "unsupported or incomplete investigations " + ", ".join(failures)
         )
 
 

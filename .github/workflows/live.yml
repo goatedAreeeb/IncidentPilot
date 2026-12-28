@@ -20,6 +20,20 @@ jobs:
           python -m venv "$RUNNER_TEMP/validator"
           "$RUNNER_TEMP/validator/bin/python" -m pip install --quiet cfn-lint==1.47.0
           "$RUNNER_TEMP/validator/bin/cfn-lint" infra/agentcore.yaml
+  agentcore:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build ARM64 image and verify SDK contracts without AWS access
+        run: |
+          docker build --target agentcore -t incidentpilot-runtime:ci stage2
+          test "$(docker image inspect incidentpilot-runtime:ci --format '{{.Architecture}}')" = arm64
+          docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL \
+            --mount "type=bind,src=$PWD/stage2/check_cloud.py,dst=/app/check_cloud.py,readonly" \
+            incidentpilot-runtime:ci python /app/check_cloud.py
   lab:
     runs-on: ubuntu-24.04
     timeout-minutes: 16
@@ -41,8 +55,6 @@ jobs:
           docker compose config --quiet
           docker compose build investigator
           docker run --rm --network=none incidentpilot-lab:local python -m unittest stage2.test_runtime -v
-          docker build --target agentcore -t incidentpilot-runtime:ci stage2
-          docker run --rm --network=none incidentpilot-runtime:ci python -c "from stage2.runtime import app; import importlib.util as u; assert not u.find_spec('stage2.lab')"
       - name: Acquire the two public models without access to the lab
         run: docker compose run --rm --no-deps -T download > /dev/null 2> "$RUNNER_TEMP/acquire.log" || { tail -c 600 "$RUNNER_TEMP/acquire.log"; exit 1; }
       - name: Run the isolated inventory incident

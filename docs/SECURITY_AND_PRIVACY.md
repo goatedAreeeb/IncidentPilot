@@ -2,9 +2,13 @@
 
 **Status** | Local MVP implemented. See the [accepted design](LOCAL_ARCHITECTURE.md) for current scope. Remaining targets are proposals.
 
-## Scope and assets
+## Stage 2 boundaries
 
-The current implementation uses only deterministic synthetic data. Trust is limited to one local operator with filesystem access. The [local design](LOCAL_ARCHITECTURE.md) defines the allowlists, hashes and cooperative deadlines. Only the optional loopback server listens for HTTP. No external model provider or shell execution adapter exists. Primary assets include user inputs, dataset source/licensing metadata, model/experiment artifacts, app credentials and request logs. A portfolio demo is not validated for irreversible, production or safety-critical decisions.
+The [Stage 2 runtime](STAGE_2.md) accepts a four-field observation on a private network. It rejects raw logs, free text, additional keys and unknown codes. The lab's read-only tool cannot access the fault fixture or choose a destination. The application stores trace claims, guide vectors and reports under a dedicated role. The runtime cannot list prior reports. Model prose is untrusted even after filtering. CI artifacts contain only controlled lab observations and public development rankings. Do not publish real customer traces in this workflow. The offline cloud checks do not establish IAM isolation in an actual account.
+
+## Offline simulator scope and assets
+
+The original simulator uses only deterministic synthetic data. Trust is limited to one local operator with filesystem access. The [local design](LOCAL_ARCHITECTURE.md) defines the allowlists, hashes and cooperative deadlines. Only the optional loopback server listens for HTTP in this mode. The simulator has no external model provider or shell execution adapter. Primary assets include user inputs, dataset source/licensing metadata, model/experiment artifacts, app credentials and request logs. A portfolio demo is not validated for irreversible, production or safety-critical decisions.
 
 ### Project-specific guardrails
 

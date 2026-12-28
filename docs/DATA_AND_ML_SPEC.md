@@ -2,7 +2,11 @@
 
 **Status** | Local MVP implemented. See the [accepted design](LOCAL_ARCHITECTURE.md) for current scope. Remaining targets are proposals.
 
-## Current dataset
+## Stage 2 sources
+
+The [NAB CPU study](../experiments/CLOUDWATCH.md) uses pinned public CloudWatch series and anomaly windows for detection. The [Strands lab](STAGE_2.md) uses its own measured SQLSTATE events, 16 original guides and development queries. Neither study changes the frozen policy data. The public metrics have no verified textual diagnoses and must not serve as language-model training targets.
+
+## Frozen MVP dataset
 
 Original synthetic stack-v1 only. The [detector manifest](../configs/detection-v1.json) and [development rules](../benchmarks/PROTOCOL.md) describe the first experiment. The [policy manifest](../configs/policy-suite-v1.json) adds 28 development and 70 separate final cases with disjoint seeds. The [protocol](../benchmarks/POLICY_PROTOCOL.md) describes the synthetic transformations, timing boundaries and metrics. The [published final comparison](../experiments/POLICY_STUDY.md) is now closed to tuning. No external datasets, pretrained weights or employer inputs were used.
 

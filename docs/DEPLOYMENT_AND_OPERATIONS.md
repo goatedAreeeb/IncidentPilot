@@ -2,7 +2,11 @@
 
 **Status** | Local MVP implemented. See the [accepted design](LOCAL_ARCHITECTURE.md) for current scope. Remaining targets are proposals.
 
-## Environments
+## Stage 2 operation
+
+Use the [lab runner and private deployment plan](STAGE_2.md) for the separate Strands service. The lab uses its own Compose network and disposable PostgreSQL instance. The private template has no deployed instance in this project.
+
+## Original environment targets
 
 **Proposed local deployment:** Local Docker Compose testbed + API + web + database + one observability backend. Run scenario smoke tests against isolated services, then benchmark staged runs. Separate dependency readiness from /health.
 

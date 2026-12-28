@@ -6,6 +6,10 @@
 
 | Location | Responsibility |
 | --- | --- |
+| `stage2/` | Independent private HTTP runtime, catalog, lock fixture, role grants, retrieval evaluation and two container targets |
+| `scripts/run_lab.py`, `.github/workflows/live.yml` | Disposable Compose project and hosted checks |
+| `infra/agentcore.yaml` | CloudFormation definition for an optional private runtime |
+| `benchmarks/cloudwatch.py`, `configs/nab-cpu-v1.json` | Versioned public CPU experiment and data acquisition |
 | `src/incidentpilot/__main__.py` | CLI for replay, demo, evaluation, local HTTP and explicit decisions |
 | `src/incidentpilot/config.py`, `testbed.py`, `storage.py` | Simulation, constants, hashing and artifact writes |
 | `src/incidentpilot/ingest/schema.py` | Event validation and lossy redaction |

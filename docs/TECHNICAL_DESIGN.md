@@ -2,7 +2,11 @@
 
 **Status** | Local MVP implemented. See the [accepted design](LOCAL_ARCHITECTURE.md) for current scope. Remaining targets are proposals.
 
-## Implemented flow
+## Separate Stage 2 runtime
+
+The [service and runtime design](STAGE_2.md) describes the separate Strands application, pgvector store, local model server and proposed private hosting. Its HTTP and data boundaries are independent of the offline console.
+
+## Implemented offline flow
 
 The [local architecture](LOCAL_ARCHITECTURE.md) takes precedence for current behavior. The simulator, strict ingestion, window detectors, evidence ranker, bounded tools and local retrieval feed a shared report verifier. The offline CLI exports HTML and JSON. The optional [FastAPI console](API_CONTRACT.md) adds session-scoped jobs, timeline views, cited source queries and decisions through the SQLite ledger. Only `serve` opens a listening port. The broader service architecture below remains a proposal.
 

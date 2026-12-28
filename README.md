@@ -1,6 +1,22 @@
 # IncidentPilot
 
-IncidentPilot replays a synthetic infrastructure incident and shows which service likely failed first, which callers were affected and which records support the diagnosis. It runs offline on CPython 3.12. The local MVP is implemented. Portfolio release and production use remain out of scope for this build.
+IncidentPilot investigates service failures and separates measured evidence from a model's explanation. Its live lab reproduces a PostgreSQL incident with a real HTTP service. The original offline console lets you explore synthetic cases with known causes. Production sign-off is open.
+
+## Start with a real database incident
+
+A catalog request stalls behind a table lock. PostgreSQL raises `55P03`. An [AWS Strands](https://github.com/strands-agents/sdk-python) agent consults versioned troubleshooting notes in PostgreSQL with pgvector and drafts a response with Qwen. The lab observes the service recover after the fixture releases the lock. The agent cannot release it.
+
+Run [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) on GitHub Actions or start Docker with Linux containers and run this from the repository root with Python 3.12.
+
+```powershell
+python scripts/run_lab.py
+```
+
+The first run downloads container images and two models. No cloud keys are needed. The runner prints three observations and a retrieval comparison, then removes its disposable database and model volume. See the [lab and private deployment guide](docs/STAGE_2.md) and [measurements](experiments/STAGE2_LAB.md). AWS hosting remains unverified.
+
+In a separate [public CloudWatch experiment](experiments/CLOUDWATCH.md), we tested two detectors on 40,320 EC2 and RDS measurements. Both generated too many unmatched alarms to drive an on-call agent.
+
+## Explore the offline simulator
 
 ### What happened in 70 frozen replays?
 
@@ -139,7 +155,7 @@ An offline pip dry run verified the original 42 applicable evaluation and API de
 
 [Run 52073687886](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52073687886) passed all 46 standard tests, five Chromium tests and the isolated Compose replay on Ubuntu 24.04 with CPython 3.12.8. The 28 development replays matched the Windows benchmark digest. The separate 20-replay HTTP check reproduced the Windows report digest and verified all 132 citations. The seed 42 JSON and HTML files matched across Windows, Linux and Docker. See the [acceptance record](docs/EVALUATION_AND_TEST_PLAN.md#dashboard-and-container-acceptance-on-2026-12-27) for scope, hashes and remaining manual checks.
 
-## Scope and design
+## Offline simulator scope and design
 
 The simulator models a frontend, API, database, cache and upstream dependency in one Python process. A fixed threshold detects sustained symptoms. A bounded investigation ranks services, verifies telemetry references and retrieves a versioned runbook using BM25 and sparse TF-IDF vectors. The command-line report is a static snapshot. The optional interactive dashboard uses FastAPI, a bounded in-memory job queue and the same evidence checks. Live monitoring, production remediation, external models and multi-user authentication are out of scope. Fault signatures are intentionally simple, so the results cannot predict performance on real outages.
 

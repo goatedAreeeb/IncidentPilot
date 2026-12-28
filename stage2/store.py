@@ -59,7 +59,12 @@ class Index:
         return len(vectors)
 
     def search(self, code: str) -> list[str]:
-        query = f"PostgreSQL {code} {GUIDES[code].title}"
+        if code not in GUIDES:
+            raise ValueError("unknown error code")
+        dense, lexical = self.ranks(f"PostgreSQL {code} {GUIDES[code].title}", code)
+        return fuse(dense, lexical)
+
+    def ranks(self, query: str, keywords: str) -> tuple[list[str], list[str]]:
         point = vector(self.embed(query), self.dimension)
         # All distances are exact. No approximate index is justified at this corpus size.
         dense = self.db.execute(
@@ -71,17 +76,17 @@ class Index:
         ).fetchall()
         words = self.db.execute(
             """
-            SELECT code,body FROM pilot.guides,plainto_tsquery('simple',%s) q
+            SELECT code,body FROM pilot.guides,websearch_to_tsquery('simple',%s) q
             WHERE corpus=%s AND encoder=%s AND to_tsvector('simple',body) @@ q
             ORDER BY ts_rank_cd(to_tsvector('simple',body),q) DESC,code LIMIT 5
         """,
-            (code, *self.scope),
+            (keywords, *self.scope),
         ).fetchall()
         if not dense or any(
             k not in GUIDES or text != body(GUIDES[k]) for k, text in dense + words
         ):
             raise ValueError("untrusted index or missing embeddings")
-        return fuse([k for k, _ in dense], [k for k, _ in words])
+        return [k for k, _ in dense], [k for k, _ in words]
 
     def save(self, report: dict) -> None:
         self.db.execute(

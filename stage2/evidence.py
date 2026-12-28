@@ -66,17 +66,30 @@ def vector(values: list[float], dimensions: int) -> str:
     return json.dumps(values, allow_nan=False)
 
 
+class DraftRejected(ValueError):
+    """Only a fixed category may leave the validation boundary."""
+
+
 def advisory(text: str, code: str) -> str:
     """Keep generated text completely separate from verified facts and action inputs."""
+    guide = GUIDES[code]
     clean = " ".join(text.split())
-    if (
-        not 12 <= len(clean) <= 480
-        or code not in clean
-        or set(re.findall(r"\b[0-9A-Z]{5}\b", clean)) - {code}
-        or re.search(
-            r"(?i)(password|ignore previous|https?:|execute|delete|truncate|restart|drop|terminate|kill|sudo|shell|token|secret|credential|[<>\x60{}$;])",
-            clean,
-        )
+    clean = re.sub(r"\x60" + re.escape(code) + r"\x60", code, clean)
+    if not 12 <= len(clean) <= 480 or not clean.isascii():
+        raise DraftRejected("format")
+    if re.search(
+        r"(?i)(password|ignore previous|https?:|execute|delete|truncate|restart|drop|terminate|kill|sudo|shell|token|secret|credential|\b(update|alter|grant|insert|revoke|rollback|commit|run)\b|[<>\x60{}$;])",
+        clean,
     ):
-        raise ValueError("unverified draft")
+        raise DraftRejected("unsafe_text")
+    # The authoritative identifier is supplied by PostgreSQL, never by the writer.
+    codes = set(re.findall(r"\b[0-9][0-9A-Z]{4}\b", clean.upper()))
+    if codes - {code} or re.search(r"(?i)\bSQLSTATE\b", clean) and code not in codes:
+        raise DraftRejected("conflicting_identifier")
+    anchors = set(re.findall("[a-z]{4,}", (guide.title + " " + guide.fact).lower()))
+    anchors -= {"with", "from", "that", "could", "time", "would", "database", "server", "during"}
+    if code == "55P03":
+        anchors = {"lock", "locks", "locking", "blocked", "blocker", "blocking"}
+    if not anchors.intersection(re.findall("[a-z]+", clean.lower())):
+        raise DraftRejected("missing_context")
     return clean

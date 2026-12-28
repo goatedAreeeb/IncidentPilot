@@ -13,4 +13,4 @@ ENV PILOT_RUNTIME=agentcore
 EXPOSE 8080
 
 FROM runtime AS lab
-COPY catalog.py lab.py stage2/
+COPY catalog.py lab.py retrieval_eval.py test_runtime.py stage2/

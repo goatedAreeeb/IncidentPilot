@@ -4,7 +4,7 @@ import asyncio
 from dataclasses import asdict
 from importlib.metadata import version
 
-from stage2.evidence import GUIDE_SHA, GUIDES, Observation, advisory
+from stage2.evidence import GUIDE_SHA, GUIDES, DraftRejected, Observation, advisory
 from stage2.store import Index, body
 
 INSTRUCTIONS = """You investigate PostgreSQL incidents. First call the search_runbooks tool once with no arguments to retrieve verified troubleshooting facts. After receiving the result, write two short sentences in plain English. Include the exact SQLSTATE code, what that observation means and one diagnostic check from the retrieved guide. Never issue commands, request credentials or propose writes. Use only the returned evidence. Do not repeat the tool call."""
@@ -76,15 +76,16 @@ async def investigate(event: Observation, index: Index, provider) -> dict:
                 await asyncio.to_thread(agent.tool.search_runbooks)
                 if "guide" not in report:
                     return {**report, "reason": "missing_tool_result"}
+                guide = GUIDES[event.code]
                 writer = Agent(
                     model=provider.model(),
                     callback_handler=None,
                     retry_strategy=None,
-                    system_prompt="Summarize the supplied PostgreSQL observation using only the verified passage. Return one or two plain English sentences. No code or commands.",
+                    system_prompt="Explain the PostgreSQL observation using only the verified passage. Write two short English sentences in plain text. No commands, numbers, identifiers or Markdown.",
                 )
                 writer.add_hook(limit, BeforeModelCallEvent)
                 result = await writer.invoke_async(
-                    f"Start your answer with SQLSTATE {event.code}. Explain the observed error and suggest one check. Passage: {body(GUIDES[event.code])}"
+                    f"Explain this {guide.title.lower()} error and suggest one diagnostic check. Passage: {guide.fact} {guide.check}"
                 )
         if (
             "guide" not in report
@@ -101,8 +102,8 @@ async def investigate(event: Observation, index: Index, provider) -> dict:
         }
     except TimeoutError:
         return {**report, "reason": "deadline"}
-    except ValueError:
-        return {**report, "reason": "rejected_output"}
+    except DraftRejected as exc:
+        return {**report, "reason": "rejected_output", "category": str(exc)}
     except Exception as exc:
         # No SDK trace, model text or connection details in the report.
         return {**report, "reason": "provider_or_tool_failure", "error_type": type(exc).__name__}

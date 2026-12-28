@@ -42,6 +42,14 @@ The 90-second asynchronous budget covers the agent loop. Provider timeouts, data
 
 The [CloudFormation template](../infra/agentcore.yaml) defines one AgentCore runtime using existing resources. [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/) is usage-based. [AWS Free Tier](https://aws.amazon.com/free/) is time and service limited. Neither image builds nor template checks establish account eligibility, regional model access or a zero-cost deployment. Leave AWS disabled without verified coverage and operator approval. Creating a runtime, database or network can incur costs even when inference is disabled.
 
+### Cost and access checks
+
+The [project cost policy](../AGENTS.md#cost-policy-for-every-step) applies to every environment. Use `python scripts/run_lab.py` or the offline console by default. Neither requires an AWS account. Keep live provider calls and provisioning disabled. A Free Plan balance alone establishes neither model authorization nor enough quota to invoke it.
+
+For no-charge checks, validate the template without creating a stack. Check plan status and expiration, model authorization, supported inference mode and the account's regional request and token quotas. Where a quota is zero or the account is unauthorized, stay local. Do not test access by issuing paid requests or upgrading the account.
+
+CloudFormation rejects the default `ApproveCloudResources=false` before provisioning. The separate `EnableInference` parameter defaults to false. Both corresponding flags must be explicitly true before the runtime opens a Secrets Manager or Bedrock client. The lab never receives either flag. These checks do not meter charges or stop an existing resource. They do not replace owner approval, a verified usage bound or teardown.
+
 ### Before any cloud rollout
 
 1. Confirm account, region, credit coverage, retention, IAM owner and teardown window. Select an existing private network, a restricted execution role, an immutable ECR tag and a separate PostgreSQL database with pgvector. Require review before enabling any paid services. Keep credentials outside Git and chat.

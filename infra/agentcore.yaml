@@ -28,10 +28,23 @@ Parameters:
     Type: String
     Description: Approved tool-capable regional Bedrock Converse model or inference profile
     AllowedPattern: '[a-zA-Z0-9.:-]+'
+  ApproveCloudResources:
+    Type: String
+    Description: Explicit approval for this reviewed deployment only. Leave false for validation.
+    AllowedValues: ['false','true']
+    Default: 'false'
   EnableInference:
     Type: String
     AllowedValues: ['false','true']
     Default: 'false'
+Rules:
+  RequireCloudApproval:
+    Assertions:
+      - Assert:
+          Fn::Equals:
+            - Ref: ApproveCloudResources
+            - 'true'
+        AssertDescription: Cloud resource creation is disabled. Use offline validation without deployment.
 Resources:
   PilotRuntime:
     Type: AWS::BedrockAgentCore::Runtime
@@ -48,7 +61,10 @@ Resources:
           SecurityGroups: [!Ref AgentSecurityGroup]
           Subnets: !Ref PrivateSubnets
       EnvironmentVariables:
-        ENABLE_BEDROCK: !Ref EnableInference
+        PILOT_CLOUD_APPROVED:
+          Ref: ApproveCloudResources
+        ENABLE_BEDROCK:
+          Ref: EnableInference
         BEDROCK_MODEL_ID: !Ref ChatModelId
         PILOT_DB_HOST: !Ref DatabaseHost
         PILOT_DB_NAME: !Ref DatabaseName

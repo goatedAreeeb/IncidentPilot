@@ -27,6 +27,7 @@ class CloudImageTests(unittest.TestCase):
         self.assertNotEqual(os.getuid(), 0)
         self.assertEqual(os.environ["PILOT_RUNTIME"], "agentcore")
         self.assertNotIn("ENABLE_BEDROCK", os.environ)
+        self.assertNotIn("PILOT_CLOUD_APPROVED", os.environ)
         for module in ("lab", "catalog", "retrieval_eval", "test_runtime"):
             self.assertIsNone(importlib.util.find_spec("stage2." + module))
         self.assertGreater(
@@ -41,6 +42,19 @@ class CloudImageTests(unittest.TestCase):
             self.assertEqual(response.status_code, 503)
             self.assertEqual(response.json(), {"error": "investigation_unavailable"})
 
+    def test_one_switch_cannot_contact_aws(self):
+        with patch("boto3.client") as create:
+            for switch in ("ENABLE_BEDROCK", "PILOT_CLOUD_APPROVED"):
+                with (
+                    self.subTest(switch=switch),
+                    patch.dict(os.environ, {switch: "true"}, clear=True),
+                ):
+                    with self.assertRaisesRegex(RuntimeError, "disabled"):
+                        db_settings(True)
+                    with self.assertRaisesRegex(RuntimeError, "disabled"):
+                        Bedrock()
+            create.assert_not_called()
+
     @patch.dict(
         os.environ,
         {
@@ -49,6 +63,7 @@ class CloudImageTests(unittest.TestCase):
             "AWS_SECRET_ACCESS_KEY": "offline",
             "AWS_REGION": "us-east-1",
             "BEDROCK_MODEL_ID": "amazon.nova-lite-v1:0",
+            "PILOT_CLOUD_APPROVED": "true",
             "ENABLE_BEDROCK": "true",
         },
     )
@@ -80,6 +95,7 @@ class CloudImageTests(unittest.TestCase):
             "PILOT_SECRET_ARN": "offline",
             "PILOT_DB_HOST": "offline.invalid",
             "PILOT_DB_NAME": "pilot",
+            "PILOT_CLOUD_APPROVED": "true",
             "ENABLE_BEDROCK": "true",
         },
     )

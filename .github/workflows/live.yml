@@ -1,7 +1,7 @@
 name: PostgreSQL and Strands
 on:
   push:
-    paths: ['stage2/**', '.github/workflows/live.yml', 'infra/agentcore.yaml']
+    paths: ['stage2/**', '.github/workflows/live.yml', 'infra/agentcore.yaml', 'infra/test_cloud_policy.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/validator"
           "$RUNNER_TEMP/validator/bin/python" -m pip install --quiet cfn-lint==1.47.0
           "$RUNNER_TEMP/validator/bin/cfn-lint" infra/agentcore.yaml
+          "$RUNNER_TEMP/validator/bin/python" infra/test_cloud_policy.py -v
   agentcore:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 8

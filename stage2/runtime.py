@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from stage2.evidence import Observation
 from stage2.investigate import investigate
-from stage2.providers import Bedrock, Local
+from stage2.providers import Bedrock, Local, require_cloud_approval
 from stage2.store import Index
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -31,8 +31,7 @@ def db_settings(cloud: bool) -> dict:
             user="investigator",
             password=os.environ["PILOT_PASSWORD"],
         )
-    if os.environ.get("ENABLE_BEDROCK") != "true":
-        raise RuntimeError("cloud disabled")
+    require_cloud_approval()
     import boto3
     from botocore.config import Config
 

@@ -4,6 +4,8 @@ IncidentPilot investigates service failures and separates measured evidence from
 
 ## Start with a real database incident
 
+**Cost policy.** Run the lab without cloud credits. The [project rules](AGENTS.md#cost-policy-for-every-step) prohibit plan upgrades and recurring charges. Cloud provisioning and model access are disabled by default.
+
 A catalog request stalls behind a table lock. PostgreSQL raises `55P03`. An [AWS Strands](https://github.com/strands-agents/sdk-python) agent consults versioned troubleshooting notes in PostgreSQL with pgvector and drafts a response with Qwen. The lab observes the service recover after the fixture releases the lock. The agent cannot release it.
 
 Run [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) on GitHub Actions or start Docker with Linux containers and run this from the repository root with Python 3.12.

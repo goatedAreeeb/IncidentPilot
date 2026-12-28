@@ -48,13 +48,21 @@ class Local:
         self.http.close()
 
 
+def require_cloud_approval() -> None:
+    """Check both operator decisions before opening a cloud client."""
+    if (
+        os.environ.get("PILOT_CLOUD_APPROVED") != "true"
+        or os.environ.get("ENABLE_BEDROCK") != "true"
+    ):
+        raise RuntimeError("cloud disabled")
+
+
 class Bedrock:
     dimension = 256
     encoder = TITAN + "-256"
 
     def __init__(self):
-        if os.environ.get("ENABLE_BEDROCK") != "true":
-            raise RuntimeError("cloud provider disabled")
+        require_cloud_approval()
         import boto3
         from botocore.config import Config
 
@@ -67,6 +75,7 @@ class Bedrock:
         )
 
     def embed(self, text: str) -> list[float]:
+        require_cloud_approval()
         reply = self.client.invoke_model(
             modelId=TITAN,
             body=json.dumps({"inputText": text, "dimensions": 256, "normalize": True}),
@@ -76,6 +85,7 @@ class Bedrock:
         return json.loads(reply["body"].read())["embedding"]
 
     def model(self):
+        require_cloud_approval()
         from botocore.config import Config
         from strands.models import BedrockModel
 

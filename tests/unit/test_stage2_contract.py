@@ -62,8 +62,16 @@ class EnvelopeTests(unittest.TestCase):
             from stage2.providers import Bedrock
         except ModuleNotFoundError:
             self.skipTest("optional httpx dependency")
-        with (
-            patch.dict("os.environ", {}, clear=True),
-            self.assertRaisesRegex(RuntimeError, "disabled"),
+        for settings in (
+            {},
+            {"ENABLE_BEDROCK": "true"},
+            {"PILOT_CLOUD_APPROVED": "true"},
+            {"ENABLE_BEDROCK": "true", "PILOT_CLOUD_APPROVED": "false"},
+            {"ENABLE_BEDROCK": "1", "PILOT_CLOUD_APPROVED": "true"},
         ):
-            Bedrock()
+            with (
+                self.subTest(settings=settings),
+                patch.dict("os.environ", settings, clear=True),
+                self.assertRaisesRegex(RuntimeError, "disabled"),
+            ):
+                Bedrock()

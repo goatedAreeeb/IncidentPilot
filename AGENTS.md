@@ -15,6 +15,14 @@ This repository is the user's independent engineering project under GitHub accou
 9. Before commits: verify current Git author email is connected to `goatedAreeeb` or its GitHub noreply address. Use repo-local config, not global changes. Make meaningful commits for real work only; report commit status. Verify remote destination and authorization before creating/pushing a repo. Do not fabricate activity or backdate commits.
 10. Do not enable paid provider calls, public services, managed infrastructure, package publication or production actions without explicit approval. Use mocks/local simulation first.
 
+## Cost policy for every step
+
+- Target zero cash spending and zero cloud credits for development, tests, demos and deployment checks. Use the isolated Strands lab, local models, stubs and no-charge validation. Only use free CI capacity. A connected account, a successful login or available credits does not authorize spending.
+- Never upgrade a plan, add a payment method, start a paid trial or subscription, purchase capacity, or leave recurring or chargeable resources running. Do not use root credentials for deployment or store cloud credentials in this project.
+- If a metered step is indispensable, explain why the free alternatives fail. Before proceeding, verify active Free Plan coverage, exact service and region eligibility, remaining credit, maximum usage including retries, storage, networking, logs and teardown. Stop if a future charge is possible or the maximum cannot be bounded.
+- Obtain explicit approval for the exact exception and amount. Aim below USD 1 and never exceed USD 2 in **total project credit use** across all experiments, retries, sessions and regions. This is a cumulative contingency ceiling, not a spending allowance. If previous use cannot be established, spend nothing.
+- Keep both cloud switches off by default. An approved exception must have a stop time and verified cleanup. Record sanitized usage and cleanup evidence privately. Budget alerts and cost estimates are not hard caps. Never publish account details or billing records.
+
 ## Project guardrails
 
 Ingestion redaction; read-only allowlisted tools; explicit simulated-action approval; reject prompt injection; no shell execution; scope privileged diagnostic data by session; fixed step/time budgets.

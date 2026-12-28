@@ -1,0 +1,98 @@
+[
+  {
+    "code": "55P03",
+    "title": "Lock unavailable",
+    "fact": "A query could not acquire a database lock in time.",
+    "check": "Compare pending locks and blocking transactions for this relation. Check the blocker age against the lock wait limit."
+  },
+  {
+    "code": "57014",
+    "title": "Statement cancelled",
+    "fact": "The server cancelled a statement during execution.",
+    "check": "Compare the statement deadline with normal query duration. Check cancellation events and the request budget."
+  },
+  {
+    "code": "40P01",
+    "title": "Deadlock detected",
+    "fact": "PostgreSQL detected a cycle of transactions waiting for locks.",
+    "check": "Inspect the deadlock report and transaction order. Identify the resources acquired in opposite orders."
+  },
+  {
+    "code": "53300",
+    "title": "Connection limit reached",
+    "fact": "The server has too many connections.",
+    "check": "Check active and idle connections by application against the configured connection limit."
+  },
+  {
+    "code": "40001",
+    "title": "Serialization conflict",
+    "fact": "A concurrent transaction invalidated the current transaction snapshot.",
+    "check": "Compare conflicting write patterns and transaction isolation. Inspect retry counts for this operation."
+  },
+  {
+    "code": "23505",
+    "title": "Duplicate key",
+    "fact": "A write would violate a unique constraint.",
+    "check": "Compare the request identifier with previously processed writes. Check the unique key definition."
+  },
+  {
+    "code": "23503",
+    "title": "Missing referenced row",
+    "fact": "A referenced key is absent or still in use.",
+    "check": "Inspect the foreign key relationship and the order of parent and child writes."
+  },
+  {
+    "code": "25006",
+    "title": "Read only transaction",
+    "fact": "An attempted write targeted a read only transaction.",
+    "check": "Check whether the endpoint is a replica and inspect the transaction read only setting."
+  },
+  {
+    "code": "53100",
+    "title": "Disk full",
+    "fact": "A database operation exhausted available disk space.",
+    "check": "Compare free storage trends with temporary file volume and write ahead log retention."
+  },
+  {
+    "code": "53200",
+    "title": "Memory allocation failure",
+    "fact": "The database could not allocate memory.",
+    "check": "Review memory pressure and simultaneous sort or hash operations."
+  },
+  {
+    "code": "08006",
+    "title": "Connection failure",
+    "fact": "The connection between the service and database failed.",
+    "check": "Compare client and server disconnect times. Check failover events and connection lifetimes."
+  },
+  {
+    "code": "57P03",
+    "title": "Server unavailable",
+    "fact": "The database is currently rejecting new connections.",
+    "check": "Inspect server startup state and recovery or failover events."
+  },
+  {
+    "code": "42P01",
+    "title": "Undefined relation",
+    "fact": "The requested relation was not found.",
+    "check": "Check the current schema search path and deployed migration version."
+  },
+  {
+    "code": "42703",
+    "title": "Undefined column",
+    "fact": "The query referenced a missing column.",
+    "check": "Compare the application version with the active column definitions and deployment timeline."
+  },
+  {
+    "code": "42501",
+    "title": "Access denied",
+    "fact": "The active database role lacks the requested privilege.",
+    "check": "Review the expected role and grants for the requested operation with the database owner."
+  },
+  {
+    "code": "23502",
+    "title": "Null constraint violation",
+    "fact": "The operation supplied no value for a required column.",
+    "check": "Compare the application payload contract with required columns and default expressions."
+  }
+]

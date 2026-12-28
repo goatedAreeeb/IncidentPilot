@@ -1,0 +1,41 @@
+name: PostgreSQL and Strands
+on:
+  push:
+    paths: ['stage2/**', '.github/workflows/live.yml', 'tests/stage2/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      COMPOSE_FILE: stage2/compose.yaml
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Create disposable credentials
+        run: |
+          for name in POSTGRES_PASSWORD CATALOG_PASSWORD PILOT_PASSWORD FIXTURE_PASSWORD; do
+            value=$(openssl rand -hex 24)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Validate and build
+        run: |
+          docker compose config --quiet
+          docker compose build investigator
+      - name: Acquire the two public models without access to the lab
+        run: docker compose run --rm --no-deps -T download > /dev/null 2> "$RUNNER_TEMP/acquire.log" || { tail -c 600 "$RUNNER_TEMP/acquire.log"; exit 1; }
+      - name: Run the isolated inventory incident
+        run: |
+          docker compose up -d --wait db catalog models
+          docker compose run --rm --no-deps -T investigator
+          docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT report->>'status',count(*) FROM pilot.reports GROUP BY 1 ORDER BY 1"
+      - name: Shut down the isolated lab
+        if: always()
+        run: docker compose down --volumes

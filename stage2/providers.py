@@ -1,0 +1,86 @@
+"""Operator-configured models only. The agent cannot select a URL or an AWS resource."""
+
+import json
+import os
+
+import httpx
+
+LOCAL = "http://models:11434"
+EMBED = "all-minilm:22m"
+CHAT = "qwen2.5:1.5b-instruct"
+TITAN = "amazon.titan-embed-text-v2:0"
+
+
+class Local:
+    dimension = 384
+
+    def __init__(self):
+        self.http = httpx.Client(base_url=LOCAL, timeout=25, trust_env=False)
+        response = self.http.get("/api/tags")
+        response.raise_for_status()
+        tags = {x["name"]: x["digest"] for x in response.json()["models"]}
+        self.encoder = EMBED + "@" + tags[EMBED]
+        self.name = CHAT + "@" + tags[CHAT]
+
+    def embed(self, text: str) -> list[float]:
+        r = self.http.post("/api/embed", json={"model": EMBED, "input": text, "truncate": False})
+        r.raise_for_status()
+        return r.json()["embeddings"][0]
+
+    def model(self):
+        from strands.models.ollama import OllamaModel
+
+        return OllamaModel(
+            host=LOCAL,
+            model_id=CHAT,
+            options={"temperature": 0, "num_ctx": 4096, "num_predict": 128, "seed": 73},
+            ollama_client_args={"timeout": 45, "trust_env": False},
+        )
+
+    def close(self):
+        self.http.close()
+
+
+class Bedrock:
+    dimension = 256
+    encoder = TITAN + "-256"
+
+    def __init__(self):
+        if os.environ.get("ENABLE_BEDROCK") != "true":
+            raise RuntimeError("cloud provider disabled")
+        import boto3
+        from botocore.config import Config
+
+        self.name = os.environ["BEDROCK_MODEL_ID"]
+        self.region = os.environ["AWS_REGION"]
+        self.client = boto3.client(
+            "bedrock-runtime",
+            region_name=self.region,
+            config=Config(connect_timeout=3, read_timeout=15, retries={"total_max_attempts": 1}),
+        )
+
+    def embed(self, text: str) -> list[float]:
+        reply = self.client.invoke_model(
+            modelId=TITAN,
+            body=json.dumps({"inputText": text, "dimensions": 256, "normalize": True}),
+            contentType="application/json",
+            accept="application/json",
+        )
+        return json.loads(reply["body"].read())["embedding"]
+
+    def model(self):
+        from botocore.config import Config
+        from strands.models import BedrockModel
+
+        return BedrockModel(
+            model_id=self.name,
+            region_name=self.region,
+            max_tokens=160,
+            temperature=0,
+            boto_client_config=Config(
+                connect_timeout=3, read_timeout=30, retries={"total_max_attempts": 1}
+            ),
+        )
+
+    def close(self):
+        self.client.close()

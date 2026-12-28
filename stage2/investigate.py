@@ -1,0 +1,88 @@
+"""One native Strands agent per invocation. It has no database or action credentials."""
+
+import asyncio
+from dataclasses import asdict
+from importlib.metadata import version
+
+from stage2.evidence import GUIDE_SHA, GUIDES, Observation, advisory
+from stage2.store import Index, body
+
+INSTRUCTIONS = """You investigate PostgreSQL incidents. First call the search_runbooks tool once with no arguments to retrieve verified troubleshooting facts. After receiving the result, write two short sentences in plain English. Include the exact SQLSTATE code, what that observation means and one diagnostic check from the retrieved guide. Never issue commands, request credentials or propose writes. Use only the returned evidence. Do not repeat the tool call."""
+
+
+async def investigate(event: Observation, index: Index, provider) -> dict:
+    from strands import Agent, tool
+    from strands.hooks import BeforeModelCallEvent, BeforeToolCallEvent
+
+    audit = []
+    report = {
+        "evidence": asdict(event),
+        "audit": audit,
+        "corpus": GUIDE_SHA,
+        "encoder": provider.encoder,
+        "agent": "strands-agents@" + version("strands-agents"),
+        "model": provider.name,
+        "status": "partial",
+        "reason": "not_verified",
+    }
+    if event.code == "00000":
+        return {**report, "status": "healthy", "reason": "no_error"}
+    counts = {"model": 0, "tool": 0}
+
+    def limit(call):
+        kind = "model" if isinstance(call, BeforeModelCallEvent) else "tool"
+        counts[kind] += 1
+        if counts[kind] > (2 if kind == "model" else 1):
+            raise RuntimeError("investigation budget exhausted")
+        audit.append(kind)
+
+    @tool
+    def search_runbooks() -> str:
+        """Find the reviewed runbook for this request's observed SQLSTATE. Takes no arguments."""
+        if "candidates" in report:
+            raise RuntimeError("duplicate read")
+        ranked = index.search(event.code)
+        report["candidates"] = ranked
+        if event.code not in ranked:
+            return "No verified passage"
+        guide = GUIDES[event.code]
+        report["guide"] = {
+            "id": "pg-" + guide.code,
+            "version": 1,
+            "title": guide.title,
+            "check": guide.check,
+        }
+        return body(guide)
+
+    try:
+        agent = Agent(
+            model=provider.model(),
+            tools=[search_runbooks],
+            system_prompt=INSTRUCTIONS,
+            callback_handler=None,
+            retry_strategy=None,
+        )
+        agent.add_hook(limit, [BeforeToolCallEvent, BeforeModelCallEvent])
+        prompt = f"PostgreSQL SQLSTATE {event.code}, HTTP {event.http_status}, elapsed {event.elapsed_ms} ms. Use search_runbooks now."
+        async with asyncio.timeout(90):
+            result = await agent.invoke_async(prompt)
+        if (
+            "guide" not in report
+            or counts != {"model": 2, "tool": 1}
+            or result.stop_reason != "end_turn"
+        ):
+            return {**report, "reason": "missing_or_incomplete_tool_result"}
+        draft = advisory(str(result), event.code)
+        return {
+            **report,
+            "status": "review",
+            "reason": "human_review_required",
+            "unverified_model_draft": draft,
+        }
+    except TimeoutError:
+        return {**report, "reason": "deadline"}
+    except ValueError:
+        return {**report, "reason": "rejected_output"}
+    except Exception as exc:
+        # No SDK trace, model text or connection details in the report.
+        return {**report, "reason": "provider_or_tool_failure", "error_type": type(exc).__name__}

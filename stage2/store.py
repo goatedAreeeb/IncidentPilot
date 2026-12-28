@@ -1,0 +1,93 @@
+"""Scoped persistence and exact hybrid retrieval for the small curated collection."""
+
+import json
+from collections import Counter
+from collections.abc import Callable
+from uuid import UUID
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from stage2.evidence import GUIDE_SHA, GUIDES, Guide, vector
+
+
+def body(g: Guide) -> str:
+    return f"{g.code} {g.title}. {g.fact} {g.check}"
+
+
+def fuse(dense: list[str], lexical: list[str]) -> list[str]:
+    ranks = Counter()
+    for ranking in (dense, lexical):
+        for i, code in enumerate(ranking, 1):
+            ranks[code] += 1 / (60 + i)
+    return sorted(ranks, key=lambda k: (-ranks[k], k))[:3]
+
+
+class Index:
+    def __init__(
+        self,
+        db: psycopg.Connection,
+        encoder: str,
+        dimension: int,
+        embed: Callable[[str], list[float]],
+    ):
+        self.db = db
+        self.encoder = encoder
+        self.dimension = dimension
+        self.embed = embed
+        self.scope = (GUIDE_SHA, encoder)
+
+    def populate(self) -> int:
+        saved = dict(
+            self.db.execute(
+                "SELECT code,body FROM pilot.guides WHERE corpus=%s AND encoder=%s", self.scope
+            )
+        )
+        if any(k not in GUIDES or text != body(GUIDES[k]) for k, text in saved.items()):
+            raise ValueError("index content mismatch")
+        vectors = []
+        for code, g in GUIDES.items():
+            if code not in saved:
+                text = body(g)
+                vectors.append((*self.scope, code, text, vector(self.embed(text), self.dimension)))
+        if vectors:
+            with self.db.transaction(), self.db.cursor() as cur:
+                cur.executemany(
+                    "INSERT INTO pilot.guides(corpus,encoder,code,body,embedding) VALUES (%s,%s,%s,%s,%s::vector) ON CONFLICT DO NOTHING",
+                    vectors,
+                )
+        return len(vectors)
+
+    def search(self, code: str) -> list[str]:
+        query = f"PostgreSQL {code} {GUIDES[code].title}"
+        point = vector(self.embed(query), self.dimension)
+        # All distances are exact. No approximate index is justified at this corpus size.
+        dense = self.db.execute(
+            """
+            SELECT code,body FROM pilot.guides WHERE corpus=%s AND encoder=%s
+            ORDER BY embedding <=> %s::vector, code LIMIT 5
+        """,
+            (*self.scope, point),
+        ).fetchall()
+        words = self.db.execute(
+            """
+            SELECT code,body FROM pilot.guides,plainto_tsquery('simple',%s) q
+            WHERE corpus=%s AND encoder=%s AND to_tsvector('simple',body) @@ q
+            ORDER BY ts_rank_cd(to_tsvector('simple',body),q) DESC,code LIMIT 5
+        """,
+            (code, *self.scope),
+        ).fetchall()
+        if not dense or any(
+            k not in GUIDES or text != body(GUIDES[k]) for k, text in dense + words
+        ):
+            raise ValueError("untrusted index or missing embeddings")
+        return fuse([k for k, _ in dense], [k for k, _ in words])
+
+    def save(self, report: dict) -> None:
+        self.db.execute(
+            "INSERT INTO pilot.reports(trace,report) VALUES (%s,%s)",
+            (
+                UUID(report["evidence"]["trace"]),
+                Jsonb(report, dumps=lambda obj: json.dumps(obj, allow_nan=False)),
+            ),
+        )

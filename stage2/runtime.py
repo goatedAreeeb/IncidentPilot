@@ -36,10 +36,12 @@ def db_settings(cloud: bool) -> dict:
     import boto3
     from botocore.config import Config
 
-    with boto3.client(
-        "secretsmanager",
-        region_name=os.environ["AWS_REGION"],
-        config=Config(connect_timeout=3, read_timeout=8, retries={"total_max_attempts": 1}),
+    with closing(
+        boto3.client(
+            "secretsmanager",
+            region_name=os.environ["AWS_REGION"],
+            config=Config(connect_timeout=3, read_timeout=8, retries={"total_max_attempts": 1}),
+        )
     ) as client:
         secret = json.loads(
             client.get_secret_value(SecretId=os.environ["PILOT_SECRET_ARN"])["SecretString"]

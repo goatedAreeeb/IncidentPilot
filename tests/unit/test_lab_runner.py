@@ -1,12 +1,18 @@
 import os
 import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from scripts.run_lab import PASSWORDS, run
 
 
 class LabRunnerTests(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch("scripts.run_lab.ROOT", Path(folder)))
+
     @patch("scripts.run_lab.shutil.which", return_value="docker")
     @patch("scripts.run_lab.subprocess.run")
     def test_isolation_and_cleanup_on_failure(self, process, _docker):
@@ -37,6 +43,11 @@ class LabRunnerTests(unittest.TestCase):
     @patch("scripts.run_lab.subprocess.run")
     def test_runs_retrieval_eval_and_tears_down(self, process, _docker):
         with patch("builtins.print"):
-            run()
+            output = run(forest=True)
+        self.assertEqual(
+            {p.name for p in output.iterdir()}, {"capture.jsonl", "reviews.json", "retrieval.json"}
+        )
+        self.assertIn("stage2.trace_review", process.call_args_list[-4].args[0])
+        self.assertIn("--forest", process.call_args_list[-3].args[0])
         self.assertEqual(process.call_args_list[-2].args[0][-1], "stage2.retrieval_eval")
         self.assertIn("down", process.call_args_list[-1].args[0])

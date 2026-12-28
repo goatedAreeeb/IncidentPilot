@@ -1,0 +1,38 @@
+[
+  {
+    "code": "LCKTO",
+    "title": "Lock budget expired on an inventory read",
+    "fact": "Checkout relayed catalog's failure. The read exceeded its lock acquisition budget. The trace does not identify a specific blocking transaction.",
+    "check": "Compare the read duration with the lock timeout. Look for concurrent inventory writers in an approved lock snapshot before attributing the delay."
+  },
+  {
+    "code": "BLKDL",
+    "title": "Statement deadline during a relation lock",
+    "fact": "A catalog read was cancelled while PostgreSQL repeatedly observed a blocked relation lock with a blocker. The checkout request waited on catalog.",
+    "check": "Match the blocker sample times to the statement deadline. Check for overlapping inventory migrations or long writer transactions in the same window."
+  },
+  {
+    "code": "SLPDL",
+    "title": "Statement deadline during a sleep",
+    "fact": "The cancelled inventory read has sleep samples without blockers. A timed delay can consume the caller's entire budget.",
+    "check": "Compare the planned delay with the statement timeout. Check the catalog path for intentional latency before investigating lock contention."
+  },
+  {
+    "code": "UP504",
+    "title": "Checkout read timeout with no catalog reply",
+    "fact": "Checkout exhausted its upstream read budget before receiving a catalog response. The child outcome is unknown.",
+    "check": "Compare the caller's read timeout with catalog latency. Request the missing server trace for this ID before attributing any database error."
+  },
+  {
+    "code": "CNERR",
+    "title": "Catalog connection failed",
+    "fact": "The caller failed while establishing a connection. The trace cannot show the result of an inventory read.",
+    "check": "Compare connection setup timing with service availability and endpoint readiness for the same window."
+  },
+  {
+    "code": "QUEUE",
+    "title": "Checkout queue delay",
+    "fact": "Local work or queueing dominated elapsed time before the upstream request began.",
+    "check": "Compare the gap before the client span with checkout admission and worker saturation metrics."
+  }
+]

@@ -30,6 +30,9 @@ def fuse(dense: list[str], lexical: list[str]) -> list[str]:
 
 
 class Index:
+    digest = GUIDE_SHA
+    guides = GUIDES
+
     def __init__(
         self,
         db: psycopg.Connection,
@@ -41,7 +44,7 @@ class Index:
         self.encoder = encoder
         self.dimension = dimension
         self.embed = embed
-        self.scope = (GUIDE_SHA, encoder)
+        self.scope = (self.digest, encoder)
 
     def populate(self) -> int:
         saved = dict(
@@ -49,10 +52,10 @@ class Index:
                 "SELECT code,body FROM pilot.guides WHERE corpus=%s AND encoder=%s", self.scope
             )
         )
-        if any(k not in GUIDES or text != body(GUIDES[k]) for k, text in saved.items()):
+        if any(k not in self.guides or text != body(self.guides[k]) for k, text in saved.items()):
             raise ValueError("index content mismatch")
         vectors = []
-        for code, g in GUIDES.items():
+        for code, g in self.guides.items():
             if code not in saved:
                 text = body(g)
                 vectors.append((*self.scope, code, text, vector(self.embed(text), self.dimension)))
@@ -65,9 +68,9 @@ class Index:
         return len(vectors)
 
     def search(self, code: str) -> list[str]:
-        if code not in GUIDES:
+        if code not in self.guides:
             raise ValueError("unknown error code")
-        dense, lexical = self.ranks(f"PostgreSQL {code} {GUIDES[code].title}", code)
+        dense, lexical = self.ranks(f"PostgreSQL {code} {self.guides[code].title}", code)
         return fuse(dense, lexical)
 
     def diagnostic_search(self, check: Check) -> dict[str, float]:
@@ -105,7 +108,7 @@ class Index:
             (keywords, *self.scope),
         ).fetchall()
         if not dense or any(
-            k not in GUIDES or text != body(GUIDES[k]) for k, text in dense + words
+            k not in self.guides or text != body(self.guides[k]) for k, text in dense + words
         ):
             raise ValueError("untrusted index or missing embeddings")
         return [k for k, _ in dense], [k for k, _ in words]

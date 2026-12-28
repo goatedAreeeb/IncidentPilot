@@ -3,8 +3,6 @@
 import json
 import os
 
-import httpx
-
 LOCAL = "http://models:11434"
 EMBED = "all-minilm:22m"
 CHAT = "qwen2.5:1.5b-instruct"
@@ -19,6 +17,8 @@ class Local:
     dimension = 384
 
     def __init__(self):
+        import httpx
+
         self.http = httpx.Client(base_url=LOCAL, timeout=25, trust_env=False)
         response = self.http.get("/api/tags")
         response.raise_for_status()

@@ -1,6 +1,7 @@
 *
 !*.py
 !guides.json
+!trace_guides.json
 !requirements.txt
 !constraints.txt
 !Dockerfile

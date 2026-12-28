@@ -8,18 +8,24 @@ from uuid import UUID
 import psycopg
 from psycopg.types.json import Jsonb
 
-from stage2.evidence import GUIDE_SHA, GUIDES, Guide, vector
+from stage2.evidence import GUIDE_SHA, GUIDES, Guide, Observation, vector
+from stage2.waits import Check, WaitSamples
 
 
 def body(g: Guide) -> str:
     return f"{g.code} {g.title}. {g.fact} {g.check}"
 
 
-def fuse(dense: list[str], lexical: list[str]) -> list[str]:
+def scores(dense: list[str], lexical: list[str]) -> Counter[str]:
     ranks = Counter()
     for ranking in (dense, lexical):
         for i, code in enumerate(ranking, 1):
             ranks[code] += 1 / (60 + i)
+    return ranks
+
+
+def fuse(dense: list[str], lexical: list[str]) -> list[str]:
+    ranks = scores(dense, lexical)
     return sorted(ranks, key=lambda k: (-ranks[k], k))[:3]
 
 
@@ -63,6 +69,22 @@ class Index:
             raise ValueError("unknown error code")
         dense, lexical = self.ranks(f"PostgreSQL {code} {GUIDES[code].title}", code)
         return fuse(dense, lexical)
+
+    def diagnostic_search(self, check: Check) -> dict[str, float]:
+        query = check.query
+        words = " OR ".join(w for w in query.split() if len(w) > 3)
+        dense, lexical = self.ranks(query, words)
+        ranks = scores(dense, lexical)
+        return {key: round(ranks[key], 8) for key in fuse(dense, lexical)}
+
+    def cancel_waits(self, event: Observation) -> WaitSamples | None:
+        if event.code != "57014":
+            raise ValueError("not a cancellation")
+        row = self.db.execute(
+            "SELECT blocked, sleeping, other FROM pilot.cancel_waits(%s,%s)",
+            (UUID(event.trace), event.elapsed_ms),
+        ).fetchone()
+        return WaitSamples(*row) if row else None
 
     def ranks(self, query: str, keywords: str) -> tuple[list[str], list[str]]:
         point = vector(self.embed(query), self.dimension)

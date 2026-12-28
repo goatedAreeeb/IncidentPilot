@@ -1,16 +1,20 @@
 """Run inside the lab image against the real SDK and isolated API transport."""
 
+import asyncio
 import json
 import unittest
 from dataclasses import asdict
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
 from stage2.evidence import Observation
+from stage2.investigate import investigate
 from stage2.runtime import app, capacity, db_settings
 from stage2.store import fuse
+from stage2.waits import WaitSamples
 
 
 class RuntimeTests(unittest.TestCase):
@@ -62,3 +66,51 @@ class RuntimeTests(unittest.TestCase):
 
     def test_rank_fusion(self):
         self.assertEqual(fuse(["57014", "55P03", "53100"], ["55P03"])[0], "55P03")
+
+
+class CancellationTests(unittest.TestCase):
+    def setUp(self):
+        self.event = Observation(uuid4().hex, "57014", 401, 503)
+        self.provider = SimpleNamespace(model=Mock(), name="offline", encoder="test")
+        self.index = Mock()
+
+    def test_no_lab_source_or_insufficient_evidence_skips_model(self):
+        cloud = asyncio.run(investigate(self.event, self.index, self.provider))
+        self.assertEqual(cloud["reason"], "wait_source_unavailable")
+        self.index.cancel_waits.assert_not_called()
+        for samples, reason in (
+            (None, "missing_wait_samples"),
+            (WaitSamples(3, 1, 0), "ambiguous_wait_samples"),
+        ):
+            self.index.cancel_waits.return_value = samples
+            report = asyncio.run(investigate(self.event, self.index, self.provider, lab_waits=True))
+            self.assertEqual(report["reason"], reason)
+            self.assertEqual(report["audit"], ["read_wait_samples"])
+        self.provider.model.assert_not_called()
+        self.index.populate.assert_not_called()
+
+    def test_probe_errors_do_not_leak(self):
+        self.index.cancel_waits.side_effect = RuntimeError("private SQL text")
+        report = asyncio.run(investigate(self.event, self.index, self.provider, lab_waits=True))
+        self.assertEqual(report["status"], "partial")
+        self.assertNotIn("private", json.dumps(report))
+        self.provider.model.assert_not_called()
+
+    def test_reject_untrusted_or_contradictory_choice_before_tool(self):
+        class Reply(str):
+            stop_reason = "end_turn"
+
+        self.index.cancel_waits.return_value = WaitSamples(8, 0, 0)
+        for choice, reason in (
+            ("DELAY", "choice_conflicts_with_samples"),
+            ("LOCK and DROP", "no_valid_diagnostic_choice"),
+        ):
+            with patch("strands.Agent") as agent:
+                agent.return_value.invoke_async = AsyncMock(return_value=Reply(choice))
+                report = asyncio.run(
+                    investigate(self.event, self.index, self.provider, lab_waits=True)
+                )
+                self.assertEqual(report["reason"], reason)
+                self.assertNotIn("guide", report)
+                self.assertNotIn("unverified_model_draft", report)
+                self.index.diagnostic_search.assert_not_called()

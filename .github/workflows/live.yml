@@ -58,7 +58,7 @@ jobs:
           docker run --rm --network=none incidentpilot-lab:local python -m unittest stage2.test_runtime -v
       - name: Acquire the two public models without access to the lab
         run: docker compose run --rm --no-deps -T download > /dev/null 2> "$RUNNER_TEMP/acquire.log" || { tail -c 600 "$RUNNER_TEMP/acquire.log"; exit 1; }
-      - name: Run the isolated inventory incident
+      - name: Compare inventory failures and withheld evidence
         run: |
           docker compose up -d --wait db catalog models investigator
           mkdir -p artifacts/live
@@ -67,7 +67,10 @@ jobs:
           docker compose run --rm --no-deps -T investigator python -m stage2.retrieval_eval | tee artifacts/live/retrieval.json
           docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT report->>'status',count(*) FROM pilot.reports GROUP BY 1 ORDER BY 1"
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.guides')" = 16
-          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.reports')" = 3
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.reports')" = 6
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples')" = 2
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT has_table_privilege('investigator','pilot.wait_samples','SELECT')")" = f
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples s CROSS JOIN LATERAL pilot.cancel_waits(s.trace,s.elapsed_ms)')" = 0
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: incidentpilot-live

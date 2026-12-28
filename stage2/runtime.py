@@ -75,9 +75,9 @@ def execute(event: Observation) -> tuple[dict, int]:
             return {"error": "duplicate_trace"}, 409
         with closing(Bedrock() if cloud else Local()) as models:
             index = Index(db, models.encoder, models.dimension, models.embed)
-            if event.code != "00000":
+            if event.code not in ("00000", "57014"):
                 index.populate()
-            report = asyncio.run(investigate(event, index, models))
+            report = asyncio.run(investigate(event, index, models, lab_waits=not cloud))
             report["investigation_ms"] = round((time.monotonic() - start) * 1000)
             index.save(report)
             return report, 200

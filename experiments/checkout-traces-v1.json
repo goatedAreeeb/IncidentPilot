@@ -1,0 +1,270 @@
+{
+  "experiment": "checkout-traces-v1",
+  "sql_corpus": "363225063353a819ff407c078dac6c1def92c6774a78d23abd9d9b00077d90e9",
+  "order": [
+    "12 healthy controls",
+    "healthy checkout",
+    "lock timeout",
+    "blocked statement",
+    "delayed statement",
+    "recovery"
+  ],
+  "rank_order": [
+    "LCKTO",
+    "BLKDL",
+    "SLPDL",
+    "UP504"
+  ],
+  "runs": [
+    {
+      "job": 161698963103,
+      "commit": "5b407a149be78a5cec5acb9c75def9fb665b0331",
+      "manifest": {
+        "version": 1,
+        "trace_corpus": "a1c74cbc28bc4da6d9502769eff5cec60e551ef642a36620f77d5e543f82287e",
+        "model": "qwen2.5:1.5b-instruct@65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+        "encoder": "all-minilm:22m@1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+        "seed": 73,
+        "train": 32,
+        "test": 17,
+        "platform": "Linux",
+        "architecture": "x86_64",
+        "cpus": 4,
+        "python": "3.12.8",
+        "capture_sha256": "08216f4a10ff760d42f33351a36e965c93c03450a8b2a1bc2416a9d0ae92f5ca",
+        "review_sha256": "09f338d84e624560b4a0c3a92b76bcc35271e5b01d6b14e12e5ead7b17da7e76"
+      },
+      "detection": {
+        "knn_limit_ms": 19.762468392327488,
+        "knn_distance_ms": [
+          0.2687247065250979,
+          0.26451155234507245,
+          1.0648236457456242,
+          0.15737810572630473,
+          6.715463017626186,
+          0.5550700930504172,
+          0.28508104035519616,
+          0.17601782996901197,
+          0.21184866016805437,
+          1.6269343237371345,
+          0.15767958813682958,
+          0.11333529977460577,
+          2.746618377939497,
+          179.95164259263936,
+          400.1131502081006,
+          399.97129525531324,
+          0.2147505124790153
+        ],
+        "sklearn": "1.5.0",
+        "methods": {
+          "250 ms threshold": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "tn": 14,
+            "alarms": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              false
+            ]
+          },
+          "3-nearest neighbors": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 14,
+            "alarms": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              true,
+              false
+            ]
+          },
+          "Isolation Forest": {
+            "tp": 3,
+            "fp": 4,
+            "fn": 0,
+            "tn": 10,
+            "alarms": [
+              false,
+              false,
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false
+            ]
+          }
+        }
+      },
+      "ranks": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "job": 161868645922,
+      "commit": "ace73f07c44a40074a4313e4d0b4ef2acafe3cfe",
+      "manifest": {
+        "version": 1,
+        "trace_corpus": "a1c74cbc28bc4da6d9502769eff5cec60e551ef642a36620f77d5e543f82287e",
+        "model": "qwen2.5:1.5b-instruct@65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+        "encoder": "all-minilm:22m@1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+        "seed": 73,
+        "train": 32,
+        "test": 17,
+        "platform": "Linux",
+        "architecture": "x86_64",
+        "cpus": 4,
+        "python": "3.12.8",
+        "capture_sha256": "7bdd115d686961ca2c0a53ca895616b19f4f97a58ffb04051d9115bc113ee61b",
+        "review_sha256": "0de71f2d62182156d500eba2a690046023bf4c3647006beebb7d795209e946b7"
+      },
+      "detection": {
+        "knn_limit_ms": 19.674226826155202,
+        "knn_distance_ms": [
+          1.0777320906060093,
+          0.18417309696315665,
+          0.43831021402997206,
+          4.445703400191357,
+          0.24236788812670995,
+          0.35338537545150245,
+          0.39935119589404033,
+          0.40543015201018406,
+          0.32455377465991625,
+          1.4564476227568233,
+          1.5295077771972885,
+          0.31253395676630413,
+          0.9774258642470024,
+          179.95690128427728,
+          400.0316879277757,
+          399.8576683002863,
+          0.46923892246274607
+        ],
+        "sklearn": "1.5.0",
+        "methods": {
+          "250 ms threshold": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "tn": 14,
+            "alarms": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              false
+            ]
+          },
+          "3-nearest neighbors": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 14,
+            "alarms": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              true,
+              false
+            ]
+          },
+          "Isolation Forest": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "tn": 13,
+            "alarms": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              true,
+              true,
+              false
+            ]
+          }
+        }
+      },
+      "ranks": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

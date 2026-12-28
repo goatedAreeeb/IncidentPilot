@@ -6,6 +6,7 @@ The local MVP and frozen evaluation are implemented. The [Stage 2 plan](STAGE_2.
 | --- | --- | --- |
 | 2A | Observe a real SQLSTATE across a service boundary, retrieve a versioned guide, require human review, reject duplicate delivery, measure retrieval and test detection on public metrics. | [Lab](../experiments/STAGE2_LAB.md) and [public CPU study](../experiments/CLOUDWATCH.md) |
 | 2A extension | Select a read-only diagnostic from recorded waits for two otherwise similar cancellations. Refuse a diagnosis with missing or conflicting evidence. | [Paired cancellation study](../experiments/CANCELLATIONS.md) |
+| 2A checkout | Correlate two HTTP services, compare three latency detectors, retrieve scoped trace procedures and inspect the evidence after teardown. | [Trace study](../experiments/CHECKOUT_TRACES.md) and [dashboard setup](STAGE_2.md) |
 | 2B | Verify a private agent runtime, credentials, access control, cost boundary, rollback and approved shadow traffic. Measure new incidents against a baseline before any operational use. | Template and runtime adapter only. Cloud and production gates open. |
 
 **Indicative effort:** 5–7 weeks part-time. This is an estimate for the scoped project and must be revised after hardware, data and dependency checks.

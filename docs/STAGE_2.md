@@ -14,7 +14,30 @@ python scripts/run_lab.py
 
 The [runner](../scripts/run_lab.py) prepares random passwords and a fresh Compose project. It builds the lab image and downloads two models in a separate container that cannot access the lab network. The [Compose file](../stage2/compose.yaml) exposes no host ports. The database uses temporary storage. The runner removes that project's containers and model volume on normal or error exit. Images remain cached. Downloads need internet and several GB of free disk space. Run one checkout at a time because the local lab image tag is shared.
 
-For a hosted run, select **Run workflow** on [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) from the default branch. The workflow publishes `incidentpilot-live` for 14 days. Inspect the six reports in `observations.jsonl` and the search rankings in `retrieval.json`. The [first lab measurements](../experiments/STAGE2_LAB.md) and the [cancellation study](../experiments/CANCELLATIONS.md) remain in Git.
+For a hosted run, select **Run workflow** on [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) from the default branch. The workflow publishes `incidentpilot-live` for 14 days. Extract it to `artifacts/live`. Local runs write a new `artifacts/live/pilot-…` subdirectory each time. Use the path printed at the end of the run.
+
+Open **dashboard.html** directly in a browser. This portable report displays seven cases from one completed run. It has no external requests, action controls, database credentials or automatic refresh. The desktop and mobile screenshots come from the hosted browser tests. The original replay console stays isolated. Keep artifacts private if adapting this workflow beyond the controlled fixture.
+
+The default local command compares the fixed threshold and nearest neighbors. To include Isolation Forest, install the pinned evaluation dependencies in a Python 3.12 environment first.
+
+```powershell
+python -m pip install -r requirements-eval.lock
+python scripts/run_lab.py --forest
+```
+
+To regenerate the dashboard from a trusted extracted artifact without a database or model server, use `python -m benchmarks.trace_study artifacts/live --forest`. Omit `--forest` to use only the standard library. The scorer reads `capture.jsonl` and `reviews.json`. It rewrites the local dashboard, `study.json`, `observations.jsonl` and `diagnostics.json`. Replay records the scoring host and preserves the source hashes. Use a copy to retain the original manifest. The SQL retrieval comparison is in `retrieval.json`.
+
+### Following a request
+
+The credential-free [checkout service](../stage2/checkout.py) starts a fresh OpenTelemetry trace even if an incoming client supplied headers. It forwards a sampled W3C trace parent to a fixed catalog endpoint. The catalog passes the context explicitly to the database worker. The four measured intervals cover checkout, the HTTP client, the catalog handler and its inventory statement. The last span measures the client call to PostgreSQL. Setup, wait sampling and response processing can add time outside that span.
+
+The [validator](../stage2/paths.py) checks the expected names, unique span IDs, parent chain, trace ID, nesting and statement timing. It rejects extra span fields. No SQL text, exception bodies, request baggage or credentials enter a span. Timing assumes a common host clock. The path travels with the lab response and is attached after the agent returns. There is no external collector. Trace IDs correlate observations inside this private network and do not authenticate callers.
+
+During the lock the fixture also makes an HTTP read with a 60 ms read timeout. The expected 504 has only the checkout and client spans. It cannot establish why the server failed to reply. It never enters the SQL investigation endpoint. It appears separately from the six ordered reports below.
+
+After the agent run, [trace review](../stage2/trace_review.py) checks the path and binds the verified diagnosis to a fixed search question. Six original cross-service procedures occupy a second, hash-pinned corpus in pgvector. The SQL corpus retains its 16 guides. Both use exact dense and full-text retrieval plus reciprocal rank fusion. A supported procedure must appear in the top three. The timeout has only caller-side guidance. The extra search is deterministic and occurs after draft generation. This step neither changes the model's answer nor grants it a new action.
+
+See the [trace study](../experiments/CHECKOUT_TRACES.md) for detector inputs, limitations and measured outcomes, and the [original lab](../experiments/STAGE2_LAB.md) and [cancellation study](../experiments/CANCELLATIONS.md) for the earlier controls.
 
 ### How to read the result
 

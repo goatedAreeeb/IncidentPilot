@@ -1,6 +1,6 @@
 # IncidentPilot
 
-IncidentPilot investigates service failures and separates measured evidence from a model's explanation. Its live lab reproduces a PostgreSQL incident with a real HTTP service. The original offline console lets you explore synthetic cases with known causes. Production sign-off is open.
+IncidentPilot traces a checkout request through two HTTP services to PostgreSQL. It uses measured waits to check a local model's diagnosis, retrieves runbooks and shows the evidence in an offline dashboard. The lab runs real services with controlled faults. The original simulator covers synthetic cases with known causes. Production sign-off is open.
 
 ## Diagnose two requests with the same error
 
@@ -16,7 +16,16 @@ Run [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actio
 python scripts/run_lab.py
 ```
 
-The first run downloads container images and two models. No cloud keys are needed. The runner prints five service observations, one missing-evidence control and a retrieval comparison, then removes its disposable database and model volume. See the [operator guide](docs/STAGE_2.md), [cancellation study](experiments/CANCELLATIONS.md) and [original lock experiment](experiments/STAGE2_LAB.md). AWS hosting remains unverified.
+The first run downloads container images and two models. No cloud keys are needed. Open **dashboard.html** in the printed results directory after teardown. On GitHub, download and extract the **incidentpilot-live** artifact from a successful lab run. Open the same file offline.
+
+### What to try in the dashboard
+
+1. Switch between **Blocked statement** and **Delayed statement**. The error code stays the same. Compare the PostgreSQL wait samples, the tool the model selected and the two sources of guidance.
+2. Select **Caller timeout**. Checkout gave up after its read budget expired. Only two spans are available, so the report leaves the database outcome open.
+3. Select **Missing samples**. The investigator stops without a model draft or citation. **Recovery** shows a successful read after rollback.
+4. Compare latency alerts across 17 complete test requests. Hosted runs include Isolation Forest. For local runs, install `requirements-eval.lock` and add `--forest`.
+
+See the [operator guide](docs/STAGE_2.md), [trace study](experiments/CHECKOUT_TRACES.md), [cancellation study](experiments/CANCELLATIONS.md) and [original lock experiment](experiments/STAGE2_LAB.md). AWS hosting remains unverified.
 
 In a separate [public CloudWatch experiment](experiments/CLOUDWATCH.md), we tested two detectors on 40,320 EC2 and RDS measurements. Both generated too many unmatched alarms to drive an on-call agent.
 

@@ -2,7 +2,7 @@ import json
 import unittest
 from copy import deepcopy
 
-from benchmarks.trace_study import TARGETS, analyze, detectors
+from benchmarks.trace_study import TARGETS, analyze, detectors, render
 from stage2.evidence import GUIDES
 from stage2.paths import TEST, TRAIN
 from stage2.providers import CHAT, EMBED, PINNED
@@ -48,6 +48,18 @@ def study(rows, checks):
 
 
 class TraceStudyTests(unittest.TestCase):
+    def test_render_only_inert_data_and_relative_clocks(self):
+        data = study(*fixture())
+        data["cases"][2]["draft"] = "</script><script>alert(1)</script>"
+        html = render(data)
+        self.assertEqual(html.count("</script>"), 2)
+        self.assertIn("default-src 'none'", html)
+        self.assertNotIn("__HASH__", html)
+        self.assertGreater(data["cases"][0]["spans"][0]["start_ns"], 0)
+        payload = json.loads(html.split('id="capture">')[1].split("</script>")[0])
+        self.assertEqual(payload["cases"][0]["spans"][0]["start_ns"], 0)
+        self.assertEqual(payload["cases"][2]["draft"], data["cases"][2]["draft"])
+
     def test_correct_coverage_and_fault_labels(self):
         result = study(*fixture())
         methods = result["detection"]["methods"]

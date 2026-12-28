@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-__HASH__'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IncidentPilot · Trace review</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<a href="#case" class="skip">Skip to evidence</a>
+<header><div class="wrap row">
+  <strong class="brand"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#67e1be"/><path d="M5 19h7l3-10 6 18 3-8h7" stroke="#0d2831" stroke-width="2.7" stroke-linejoin="round" fill="none"/></svg>IncidentPilot</strong>
+  <span class="mode">Trace review</span><span class="pill">Read-only snapshot</span>
+</div></header>
+<main class="wrap">
+  <noscript>This offline report needs JavaScript. The same results are in study.json.</noscript>
+  <div class="row heading"><div><span class="label">Service lab &nbsp; / &nbsp; Controlled faults</span>
+    <h1>Checkout investigations</h1></div><a href="#comparison">Compare detectors ↓</a></div>
+  <div class="layout">
+    <aside aria-label="Captured cases">
+      <div class="row between"><h2>Cases</h2><span class="label" id="count"></span></div>
+      <div id="list"></div>
+      <p>Two healthy checks, three database failures and two incomplete traces. Choose a case to review its evidence.</p>
+    </aside>
+    <section id="case" tabindex="-1" aria-labelledby="title">
+      <div class="row between"><h2 id="title" aria-live="polite"></h2><span id="outcome"></span></div>
+      <div class="meta" id="meta"></div>
+      <h3>Request waterfall</h3>
+      <div id="chart"></div>
+      <div id="findings"></div>
+      <div id="sources"></div>
+      <div id="draft"></div>
+      <details><summary>Trace and agent history</summary><div id="history"></div></details>
+    </section>
+  </div>
+  <section id="comparison" aria-labelledby="detectors">
+    <span class="label">Development comparison</span>
+    <h2 id="detectors">Which requests triggered alerts?</h2>
+    <p id="split"></p>
+    <table>
+      <thead><tr><th scope="col">Detector</th><th scope="col">Found</th><th scope="col">Missed</th><th scope="col">False alerts</th></tr></thead>
+      <tbody id="metrics"></tbody>
+    </table>
+    <p id="limits"></p>
+    <details><summary>Run manifest</summary><div id="manifest"></div></details>
+  </section>
+  <footer>Local Qwen · Strands Agents · PostgreSQL + pgvector · OpenTelemetry</footer>
+</main>
+<script type="application/json" id="capture">__DATA__</script>
+<script>__SCRIPT__</script>
+</body>
+</html>

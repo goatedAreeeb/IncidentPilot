@@ -81,10 +81,18 @@ jobs:
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples')" = 2
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT has_table_privilege('investigator','pilot.wait_samples','SELECT')")" = f
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples s CROSS JOIN LATERAL pilot.cancel_waits(s.trace,s.elapsed_ms)')" = 0
+      - name: Check the offline investigation dashboard in Chromium
+        run: |
+          python -m pip install -r requirements-browser.lock
+          python -m playwright install chromium --only-shell
+          python tests/e2e/trace_browser.py -v
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: incidentpilot-live
-          path: artifacts/live/*.json*
+          path: |
+            artifacts/live/*.json*
+            artifacts/live/dashboard.html
+            artifacts/live/*.png
           retention-days: 14
           if-no-files-found: error
       - name: Inspect service health after failure

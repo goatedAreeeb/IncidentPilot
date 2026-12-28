@@ -1,6 +1,8 @@
 """Score the same-host service lab from a bounded capture. No model or network requests."""
 
 import argparse
+import base64
+import copy
 import hashlib
 import json
 import math
@@ -188,6 +190,30 @@ def analyze(raw: bytes, reviews: bytes, forest: bool = False) -> dict:
     )
 
 
+def render(result: dict) -> str:
+    """Render a portable snapshot with a single hash-pinned script and no network access."""
+    assets = Path(__file__).resolve().parents[1] / "web" / "traces"
+    html = (assets / "dashboard.html").read_text(encoding="utf8")
+    script = (assets / "dashboard.js").read_text(encoding="utf8")
+    style = (assets / "dashboard.css").read_text(encoding="utf8")
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    view = copy.deepcopy(result)
+    # Keep epoch nanoseconds out of JS numbers, which lose precision beyond 53 bits.
+    for case in view["cases"]:
+        if case["spans"]:
+            origin = case["spans"][0]["start_ns"]
+            for span in case["spans"]:
+                span["start_ns"] -= origin
+                span["end_ns"] -= origin
+    data = json.dumps(view, allow_nan=False).replace("<", "\\u003c")
+    return (
+        html.replace("__HASH__", digest)
+        .replace("__SCRIPT__", script)
+        .replace("__STYLE__", style)
+        .replace("__DATA__", data)
+    )
+
+
 def read(path: Path, cap: int) -> bytes:
     with path.open("rb") as f:
         return f.read(cap + 1)
@@ -202,6 +228,7 @@ def main():
     raw = read(folder / "capture.jsonl", 131072)
     reviews = read(folder / "reviews.json", 16384)
     result = analyze(raw, reviews, args.forest)
+    (folder / "dashboard.html").write_text(render(result), encoding="utf8", newline="\n")
     (folder / "study.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     (folder / "observations.jsonl").write_bytes(b"\n".join(raw.splitlines()[1:]) + b"\n")
     (folder / "diagnostics.json").write_text(

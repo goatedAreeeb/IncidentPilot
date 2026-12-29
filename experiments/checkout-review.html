@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-H9/lUyyqHeOyY8IP6ALxN21/l2j980aO0edGzLe0xi0='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IncidentPilot · Trace review</title>
+<style>:root{font-family:Inter,system-ui,sans-serif;color:#102e36;background:#f0f5f6;line-height:1.5;--mint:#0a7163;--gray:#506970;--line:#d9e5e6}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+.wrap{width:min(1150px,93%);margin:auto}
+.row,.brand{display:flex;align-items:center;gap:14px}
+.between,.heading{justify-content:space-between}
+.skip{position:absolute;top:-60px;padding:8px;background:white}
+.skip:focus{top:0}
+header{background:#0d2932;color:white}
+header .wrap{min-height:66px}
+.brand{letter-spacing:-.5px;font-size:19px;gap:10px}
+.mode{color:#b7cecf;border-left:1px solid #446169;padding-left:16px;font-size:14px}
+.pill,.badge{font-size:12px;font-weight:650;border-radius:20px;padding:5px 11px;white-space:nowrap}
+.pill{margin-left:auto;color:#9ae8d4;background:#1d4146}
+.heading{margin:31px 0 23px;flex-wrap:wrap}
+h1{font-size:clamp(25px,3.4vw,36px);letter-spacing:-1.1px;line-height:1.23}
+h2{font-size:22px;letter-spacing:-.55px;line-height:1.3}
+h3,.label{font-weight:750;color:var(--mint);text-transform:uppercase;font-size:11px;letter-spacing:1.25px}
+h3{margin:21px 0 10px}
+a,summary{color:#086a60;font-size:14px;font-weight:650;cursor:pointer}
+:focus-visible{outline:3px solid #2873c5;outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(245px,27%) 1fr;gap:20px;align-items:start}
+aside,section{background:white;border-radius:15px;border:1px solid var(--line);box-shadow:0 4px 14px #193e4304;min-width:0;padding:25px}
+aside{padding:17px 12px}
+aside .row,aside p{padding:0 10px}
+aside h2{font-size:18px}
+p,.meta{font-size:14px;color:var(--gray);margin-top:8px}
+aside p{font-size:13px}
+#list{margin:14px 0}
+button{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:9px;background:white;font:inherit;font-size:14px;line-height:1.35;font-weight:660;color:inherit;padding:12px;cursor:pointer}
+button:hover{background:#f0f6f6}
+button[aria-pressed=true]{background:#e3f6f1;color:#065d52;border-color:#6cc4b0}
+button small{display:block;margin:4px 0 0 17px;color:var(--gray);font-weight:450;font-size:12px}
+button:before{display:inline-block;content:"";width:8px;height:8px;border-radius:50%;background:currentColor;margin:0 9px 1px 0}
+button.review:before{background:#cf6b29}
+button.healthy:before{background:#149578}
+button.partial:before{background:#717d96}
+.badge.review{background:#fff0e0;color:#91440c}
+.badge.healthy{background:#ddf5ef;color:#075f52}
+.badge.partial{background:#e8eef6;color:#415574}
+.meta,#history,#manifest,td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#chart{margin-top:8px}
+.track{display:grid;grid-template-columns:132px 1fr 83px;align-items:center;gap:12px;font-size:13px;color:#314d56}
+.track+.track{border-top:1px solid #eef3f4}
+.lane{position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%);height:36px}
+.lane span{position:absolute;top:11px;height:14px;min-width:2px;border-radius:3px;background:#166967}
+.track:nth-child(2) .lane span{background:#1b9688}
+.track:nth-child(3) .lane span{background:#4877ac}
+.track:nth-child(4) .lane span{background:#785baf}
+.track small{text-align:right;font:12px ui-monospace,monospace}
+#findings{border-radius:9px;background:#f1f6f8;padding:12px 16px;margin-top:12px}
+#findings p:first-child{margin-top:0;color:#183e46;font-weight:610}
+#sources strong{display:block;font-size:15px;margin:11px 0 3px}
+#sources p{margin-top:4px}
+#sources small{display:block;color:var(--mint);font-size:12px;font-weight:590;margin-top:6px}
+#draft:not(:empty){border-left:3px solid #ca793c;background:#fff7ee;padding:12px 16px;margin-top:20px;border-radius:0 8px 8px 0}
+#draft h3{color:#8a480e;margin:0}
+details{border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+#history p,#manifest p{font:12px/1.55 ui-monospace,monospace}
+#comparison{margin-top:20px}
+#comparison h2{margin:5px 0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}
+thead{color:var(--gray);background:#f5f9f9}
+th:first-child{text-align:left}
+footer{text-align:center;color:var(--gray);padding:24px 0 40px;font-size:12px}
+.paired{margin-bottom:20px;padding:19px 24px}
+.paired h2{font-size:18px}
+#contrast{margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair{display:grid;grid-template-columns:1fr auto;gap:5px;padding:13px 16px;border-left:4px solid #166967;background:#eff9f6;border-radius:5px;font-size:14px}
+.pair+.pair{background:#f2f4fb;border-left-color:#68539a}
+.pair span,.pair b{grid-column:1/-1}
+.pair small{font-size:13px;align-self:center}
+.pair b{font-size:13px;font-weight:650}
+#timing:not(:empty){display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);color:#354e56;font-size:14px;padding:9px 0}
+#timing strong{color:#153740;font-variant-numeric:tabular-nums}
+.fallback{color:#83420b}
+@media(max-width:960px){
+.pair{display:flex;flex-direction:column}
+.pair small{align-self:start}
+}
+@media(max-width:780px){
+#contrast{grid-template-columns:1fr;gap:8px}
+.paired{padding:15px;margin-bottom:14px}
+.paired .label{display:none}
+.layout{grid-template-columns:1fr;gap:14px}
+#list{display:grid;grid-template-columns:1fr 1fr;margin:8px 0 0}
+aside p,.mode{display:none}
+section,aside{padding:15px}
+.heading{margin:19px 0 15px;gap:8px}
+button{font-size:13px;padding:8px 4px}
+button small{margin:3px 0 0 13px;font-size:11px}
+button:before{margin-right:5px}
+h2{font-size:18px}
+.track{grid-template-columns:96px 1fr 66px;font-size:12px;gap:5px}
+.track small{font-size:10px}
+table{font-size:12px}
+td,th{padding:6px 4px}
+.badge,.pill{padding:4px 7px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<a href="#case" class="skip">Skip to evidence</a>
+<header><div class="wrap row">
+  <strong class="brand"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#67e1be"/><path d="M5 19h7l3-10 6 18 3-8h7" stroke="#0d2831" stroke-width="2.7" stroke-linejoin="round" fill="none"/></svg>IncidentPilot</strong>
+  <span class="mode">Trace review</span><span class="pill">Read-only snapshot</span>
+</div></header>
+<main class="wrap">
+  <noscript>This offline report needs JavaScript. The same results are in study.json.</noscript>
+  <div class="row heading"><div><span class="label">Service lab &nbsp; / &nbsp; Controlled faults</span>
+    <h1>Checkout investigations</h1></div><a href="#comparison">Compare detectors ↓</a></div>
+  <section class="paired" aria-labelledby="pairedTitle">
+    <div class="row between">
+      <h2 id="pairedTitle">Two cancellations with SQLSTATE 57014</h2>
+      <span class="label">Measured waits</span>
+    </div>
+    <div id="contrast"></div>
+    <p id="takeaway"></p>
+  </section>
+  <div class="layout">
+    <aside aria-label="Captured cases">
+      <div class="row between"><h2>Cases</h2><span class="label" id="count"></span></div>
+      <div id="list"></div>
+      <p>Two healthy checks, three database failures and two incomplete traces. Choose a case to review its evidence.</p>
+    </aside>
+    <section id="case" tabindex="-1" aria-labelledby="title">
+      <div class="row between"><h2 id="title" aria-live="polite"></h2><span id="outcome"></span></div>
+      <div class="meta" id="meta"></div>
+      <div id="timing"></div>
+      <h3>Request waterfall</h3>
+      <div id="chart"></div>
+      <div id="findings"></div>
+      <div id="sources"></div>
+      <div id="draft"></div>
+      <details><summary>Trace and agent history</summary><div id="history"></div></details>
+    </section>
+  </div>
+  <section id="comparison" aria-labelledby="detectors">
+    <span class="label">Development comparison</span>
+    <h2 id="detectors">Which requests triggered alerts?</h2>
+    <p id="split"></p>
+    <table>
+      <thead><tr><th scope="col">Detector</th><th scope="col">Found</th><th scope="col">Missed</th><th scope="col">False alerts</th></tr></thead>
+      <tbody id="metrics"></tbody>
+    </table>
+    <p id="limits"></p>
+    <details><summary>Run manifest</summary><div id="manifest"></div></details>
+  </section>
+  <footer>Local Qwen · Strands Agents · PostgreSQL + pgvector · OpenTelemetry</footer>
+</main>
+<script type="application/json" id="capture">{"cases": [{"trace": "example-01", "title": "Healthy checkout", "spans": [{"end_ns": 32052800, "id": "s1", "name": "checkout", "parent": null, "start_ns": 0, "trace": "example-01"}, {"end_ns": 31705300, "id": "s2", "name": "catalog.http", "parent": "s1", "start_ns": 16952800, "trace": "example-01"}, {"end_ns": 29753500, "id": "s3", "name": "catalog", "parent": "s2", "start_ns": 20710300, "trace": "example-01"}, {"end_ns": 29515800, "id": "s4", "name": "inventory.read", "parent": "s3", "start_ns": 28498200, "trace": "example-01"}], "status": "healthy", "audit": [], "event": {"code": "00000", "elapsed_ms": 1, "http_status": 200, "trace": "example-01"}, "investigation_ms": 710, "alarms": []}, {"trace": "example-02", "title": "Lock timeout", "spans": [{"end_ns": 213182200, "id": "s1", "name": "checkout", "parent": null, "start_ns": 0, "trace": "example-02"}, {"end_ns": 212926200, "id": "s2", "name": "catalog.http", "parent": "s1", "start_ns": 18629700, "trace": "example-02"}, {"end_ns": 211458500, "id": "s3", "name": "catalog", "parent": "s2", "start_ns": 22198200, "trace": "example-02"}, {"end_ns": 211254200, "id": "s4", "name": "inventory.read", "parent": "s3", "start_ns": 30077200, "trace": "example-02"}], "status": "review", "audit": ["model", "tool", "model"], "event": {"code": "55P03", "elapsed_ms": 181, "http_status": 503, "trace": "example-02"}, "investigation_ms": 80711, "procedure": {"code": "LCKTO", "title": "Lock budget expired on an inventory read", "fact": "Checkout relayed catalog's failure. The read exceeded its lock acquisition budget. The trace does not identify a specific blocking transaction.", "check": "Compare the read duration with the lock timeout. Look for concurrent inventory writers in an approved lock snapshot before attributing the delay.", "rank": 1, "scores": {"LCKTO": 0.03278689, "BLKDL": 0.03200205, "SLPDL": 0.03175403}}, "guide": {"check": "Compare pending locks and blocking transactions for this relation. Check the blocker age against the lock wait limit.", "id": "pg-55P03", "title": "Lock unavailable", "version": 1}, "guide_rank": 1, "retrieval_route": "required_read", "draft": "A query is encountering lock timeouts. Ensure there are no long-running transactions blocking the query.", "alarms": ["3-nearest neighbors", "Isolation Forest"]}, {"trace": "example-03", "title": "Blocked statement", "spans": [{"end_ns": 434265100, "id": "s1", "name": "checkout", "parent": null, "start_ns": 0, "trace": "example-03"}, {"end_ns": 434100600, "id": "s2", "name": "catalog.http", "parent": "s1", "start_ns": 12994900, "trace": "example-03"}, {"end_ns": 432451600, "id": "s3", "name": "catalog", "parent": "s2", "start_ns": 16967000, "trace": "example-03"}, {"end_ns": 430219200, "id": "s4", "name": "inventory.read", "parent": "s3", "start_ns": 29536200, "trace": "example-03"}], "status": "review", "audit": ["read_wait_samples", "model", "inspect_lock", "model"], "event": {"code": "57014", "elapsed_ms": 401, "http_status": 503, "trace": "example-03"}, "investigation_ms": 41185, "procedure": {"code": "BLKDL", "title": "Statement deadline during a relation lock", "fact": "A catalog read was cancelled while PostgreSQL repeatedly observed a blocked relation lock with a blocker. The checkout request waited on catalog.", "check": "Match the blocker sample times to the statement deadline. Check for overlapping inventory migrations or long writer transactions in the same window.", "rank": 1, "scores": {"BLKDL": 0.03278689, "LCKTO": 0.03200205, "SLPDL": 0.03200205}}, "guide": {"check": "Compare pending locks and blocking transactions for this relation. Check the blocker age against the lock wait limit.", "id": "pg-55P03", "title": "Lock unavailable", "version": 1}, "guide_rank": 2, "retrieval_route": "verified_model_choice", "draft": "The statement was cancelled while waiting on a relation lock. Check the blocker age against the lock wait limit.", "choice": "LOCK", "rule": "LOCK", "waits": {"blocked": 12, "sleeping": 0, "other": 0}, "alarms": ["250 ms threshold", "3-nearest neighbors", "Isolation Forest"]}, {"trace": "example-04", "title": "Delayed statement", "spans": [{"end_ns": 431973800, "id": "s1", "name": "checkout", "parent": null, "start_ns": 0, "trace": "example-04"}, {"end_ns": 431783500, "id": "s2", "name": "catalog.http", "parent": "s1", "start_ns": 11564200, "trace": "example-04"}, {"end_ns": 430422700, "id": "s3", "name": "catalog", "parent": "s2", "start_ns": 16888400, "trace": "example-04"}, {"end_ns": 429200900, "id": "s4", "name": "inventory.read", "parent": "s3", "start_ns": 28011500, "trace": "example-04"}], "status": "review", "audit": ["read_wait_samples", "model", "inspect_delay", "model"], "event": {"code": "57014", "elapsed_ms": 401, "http_status": 503, "trace": "example-04"}, "investigation_ms": 8844, "procedure": {"code": "SLPDL", "title": "Statement deadline during a sleep", "fact": "The cancelled inventory read has sleep samples without blockers. A timed delay can consume the caller's entire budget.", "check": "Compare the planned delay with the statement timeout. Check the catalog path for intentional latency before investigating lock contention.", "rank": 1, "scores": {"SLPDL": 0.03278689, "BLKDL": 0.03225806, "LCKTO": 0.03149802}}, "guide": {"check": "Compare the statement deadline with normal query duration. Check cancellation events and the request budget.", "id": "pg-57014", "title": "Statement cancelled", "version": 1}, "guide_rank": 1, "retrieval_route": "verified_model_choice", "draft": "The statement was cancelled due to a sleep delay. Check for cancellation events and review the request budget.", "choice": "DELAY", "rule": "DELAY", "waits": {"blocked": 0, "sleeping": 12, "other": 0}, "alarms": ["250 ms threshold", "3-nearest neighbors", "Isolation Forest"]}, {"trace": "example-05", "title": "Recovery", "spans": [{"end_ns": 24342300, "id": "s1", "name": "checkout", "parent": null, "start_ns": 0, "trace": "example-05"}, {"end_ns": 24177900, "id": "s2", "name": "catalog.http", "parent": "s1", "start_ns": 13980800, "trace": "example-05"}, {"end_ns": 23129700, "id": "s3", "name": "catalog", "parent": "s2", "start_ns": 16682700, "trace": "example-05"}, {"end_ns": 23021100, "id": "s4", "name": "inventory.read", "parent": "s3", "start_ns": 22466400, "trace": "example-05"}], "status": "healthy", "audit": [], "event": {"code": "00000", "elapsed_ms": 1, "http_status": 200, "trace": "example-05"}, "investigation_ms": 40, "alarms": ["Isolation Forest"]}, {"trace": "example-06", "title": "Missing samples", "spans": [], "status": "partial", "audit": ["read_wait_samples"], "event": {"code": "57014", "elapsed_ms": 401, "http_status": 503, "trace": "example-06"}, "investigation_ms": 35}, {"trace": "example-07", "title": "Caller timeout", "spans": [{"name": "checkout", "trace": "example-07", "id": "s1", "parent": null, "start_ns": 0, "end_ns": 78221800}, {"name": "catalog.http", "trace": "example-07", "id": "s2", "parent": "s1", "start_ns": 14894900, "end_ns": 78141800}], "status": "partial", "audit": [], "procedure": {"code": "UP504", "title": "Checkout read timeout with no catalog reply", "fact": "Checkout exhausted its upstream read budget before receiving a catalog response. The child outcome is unknown.", "check": "Compare the caller's read timeout with catalog latency. Request the missing server trace for this ID before attributing any database error.", "rank": 1, "scores": {"UP504": 0.03278689, "LCKTO": 0.03200205, "SLPDL": 0.03200205}}}], "diagnostics": {"corpus": "363225063353a819ff407c078dac6c1def92c6774a78d23abd9d9b00077d90e9", "cases": [{"expected": "LOCK", "rule": "LOCK", "model": "LOCK", "draft_for_review": true, "selected_guide_rank": 2}, {"expected": "DELAY", "rule": "DELAY", "model": "DELAY", "draft_for_review": true, "selected_guide_rank": 1}], "code_only_correct": 1, "wait_rule_correct": 2, "model_choice_correct": 2, "correct_routes_with_draft": 2, "abstained_without_samples": true}, "detection": {"knn_limit_ms": 30.94830225876695, "knn_distance_ms": [10.211480013200829, 2.7477727962842904, 5.53145454830825, 3.274820436298764, 2.6689403852465485, 7.643498558906122, 3.828561936288875, 2.325928090032012, 3.8084421710195366, 2.098999668889915, 8.480026843707515, 3.150425472852835, 6.16639444894664, 179.76047483724003, 398.91814663107266, 399.5389734262979, 9.719543358615155], "sklearn": "1.5.0", "methods": {"250 ms threshold": {"tp": 2, "fp": 0, "fn": 1, "tn": 14, "alarms": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false]}, "3-nearest neighbors": {"tp": 3, "fp": 0, "fn": 0, "tn": 14, "alarms": [false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false]}, "Isolation Forest": {"tp": 3, "fp": 2, "fn": 0, "tn": 12, "alarms": [true, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true]}}}, "manifest": {"version": 1, "trace_corpus": "a1c74cbc28bc4da6d9502769eff5cec60e551ef642a36620f77d5e543f82287e", "model": "qwen2.5:1.5b-instruct@65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b", "encoder": "all-minilm:22m@1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef", "seed": 73, "train": 32, "test": 17, "platform": "Windows", "architecture": "AMD64", "cpus": 16, "python": "3.12.8", "capture_sha256": "ce56ba25efca7540119740050d1524c9b0d42e6deb55e806f0ed6c3617166e96", "review_sha256": "5b8b70279d6b3f9acb467bd27cb169a953e259ff258e9e62bd745b48bd90993a", "identifiers": "Example aliases, measured durations"}}</script>
+<script>"use strict";
+const get = id => document.getElementById(id);
+const {cases, manifest, detection} = JSON.parse(get("capture").textContent);
+const statusNames = {healthy:"Healthy", review:"Needs review", partial:"Incomplete"};
+const spanNames = ["Checkout", "HTTP client", "Catalog", "Inventory read"];
+const duration = span => (span.end_ns - span.start_ns) / 1e6;
+const ms = value => value.toFixed(2) + " ms";
+
+function put(parent, type, text, style) {
+  const el = document.createElement(type);
+  if (style) el.className = style;
+  if (text != null) el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+function waterfall(spans) {
+  const chart = get("chart");
+  if (!spans.length) {
+    put(chart, "p", "No linked service spans. This control uses a new trace ID.");
+    return;
+  }
+  const total = duration(spans[0]);
+  spans.forEach((span, depth) => {
+    const row = put(chart, "div", null, "track");
+    put(row, "span", spanNames[depth]);
+    const offset = (span.start_ns - spans[0].start_ns) / 1e6;
+    const lane = put(row, "div", null, "lane");
+    const bar = put(lane, "span");
+    bar.style.left = 100 * offset / total + "%";
+    bar.style.width = 100 * duration(span) / total + "%";
+    bar.title = "Start +" + ms(offset) + " · " + span.id;
+    put(row, "small", ms(duration(span)));
+  });
+}
+
+function select(i) {
+  const item = cases[i];
+  const {event, procedure, guide, draft, waits, alarms, spans, status} = item;
+  for (const id of ["chart","findings","sources","draft","history","timing"]) get(id).replaceChildren();
+  [...get("list").children].forEach((btn, index) => btn.setAttribute("aria-pressed", String(index === i)));
+  get("title").textContent = item.title;
+  get("outcome").textContent = statusNames[status];
+  get("outcome").className = "badge " + status;
+  const request = spans.length ? "HTTP " + (event?.http_status ?? 504) : "Withheld trace";
+  get("meta").textContent = request + (event ? " · SQLSTATE " + event.code : " · No catalog reply")
+    + (spans.length ? " · " + ms(duration(spans[0])) : "");
+  if (item.investigation_ms != null) {
+    const timing = get("timing");
+    put(timing, "span", "Investigation after capture");
+    const seconds = item.investigation_ms / 1000;
+    put(timing, "strong", seconds < 1 ? item.investigation_ms + " ms" : seconds.toFixed(2) + " s");
+  }
+  waterfall(spans);
+  const findings = get("findings");
+  if (procedure) put(findings, "p", procedure.fact);
+  else if (status === "healthy") put(findings, "p", "The inventory read succeeded. No model call was needed.");
+  else put(findings, "p", "No matching wait samples. The agent stopped before choosing a cause.");
+  if (waits) put(findings, "p", "PostgreSQL samples · " + waits.blocked + " blocked · "
+    + waits.sleeping + " sleeping · " + waits.other + " other. Model choice · " + item.choice);
+  if (spans.length === 4) {
+    const fraction = duration(spans[3]) / duration(spans[0]);
+    put(findings, "p", "The query occupied " + (100 * fraction).toFixed(1) + "% of checkout time. "
+      + (alarms.length ? "Alerts from " + alarms.join(", ") + "." : "No latency alerts."));
+  } else put(findings, "p", "Latency detectors skipped this incomplete trace.");
+  if (procedure) {
+    const sources = get("sources");
+    put(sources, "h3", "Suggested checks");
+    put(sources, "strong", procedure.title);
+    put(sources, "p", procedure.check);
+    put(sources, "small", "trace-" + procedure.code + " · v1 · hybrid rank " + procedure.rank);
+    if (guide) {
+      put(sources, "strong", guide.title);
+      put(sources, "p", guide.check);
+      put(sources, "small", guide.id + " · v" + guide.version + " · database rank " + item.guide_rank);
+      if (item.retrieval_route === "required_read") {
+        put(sources, "p", "The first answer skipped retrieval. The workflow discarded it and required a guide lookup.", "fallback");
+      }
+    }
+  }
+  if (draft) {
+    put(get("draft"), "h3", "Unverified model draft");
+    put(get("draft"), "p", draft);
+  }
+  const history = get("history");
+  put(history, "p", "Trace · " + item.trace);
+  for (const span of spans) put(history, "p", span.name + " · " + span.id + " · parent " + (span.parent ?? "root"));
+  put(history, "p", "Agent · " + (item.audit.join(" → ") || "No calls"));
+  if (procedure) put(history, "p", "Trace retrieval · " + Object.entries(procedure.scores)
+    .map(([id, score]) => id + " " + score.toFixed(6)).join(" / "));
+}
+
+const paired = cases.filter(c => c.waits);
+for (const item of paired) {
+  const card = put(get("contrast"), "div", null, "pair");
+  put(card, "strong", item.title);
+  put(card, "small", "Inventory read · " + item.event.elapsed_ms + " ms");
+  const {blocked, sleeping, other} = item.waits;
+  put(card, "span", blocked + " blocked · " + sleeping + " sleeping · " + other + " other");
+  put(card, "b", "Wait rule " + item.rule + " · Qwen " + item.choice);
+}
+const matches = paired.filter(c => c.rule === c.choice).length;
+get("takeaway").textContent = "Qwen matched the rule on " + matches + " of " + paired.length
+  + " decisions. These cases show no advantage over the rule. The draft still needs review.";
+get("count").textContent = cases.length + " recorded";
+cases.forEach((item, i) => {
+  const btn = put(get("list"), "button", item.title, item.status);
+  btn.setAttribute("aria-controls","case");
+  put(btn, "small", item.spans.length ? "HTTP " + (item.event?.http_status ?? 504) + " · "
+    + ms(duration(item.spans[0])) : "No linked spans");
+  btn.addEventListener("click", () => select(i));
+});
+select(2);
+get("split").textContent = manifest.train + " healthy requests for calibration. "
+  + manifest.test + " complete traces for scoring, including 3 injected faults. Two incomplete controls excluded.";
+for (const [name, result] of Object.entries(detection.methods)) {
+  const row = put(get("metrics"), "tr");
+  put(row, "th", name).scope = "row";
+  put(row, "td", result.tp + " / " + (result.tp + result.fn));
+  put(row, "td", String(result.fn));
+  put(row, "td", result.fp + " / " + (result.fp + result.tn));
+}
+get("limits").textContent = "Nearest-neighbor cutoff · " + ms(detection.knn_limit_ms)
+  + ". One controlled run on a single host. These results do not estimate production accuracy.";
+for (const [key, value] of Object.entries(manifest)) put(get("manifest"), "p", key + " · " + value);
+</script>
+</body>
+</html>

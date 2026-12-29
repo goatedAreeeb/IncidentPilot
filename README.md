@@ -1,6 +1,29 @@
 # IncidentPilot
 
-IncidentPilot traces a checkout request through two HTTP services to PostgreSQL. It uses measured waits to check a local model's diagnosis, retrieves runbooks and shows the evidence in an offline dashboard. The lab runs real services with controlled faults. The original simulator covers synthetic cases with known causes. Production sign-off is open.
+Two checkout requests returned HTTP 503. Both inventory queries ran for **401 ms** and PostgreSQL cancelled both with SQLSTATE `57014`. One was waiting for a lock. The other was sleeping. IncidentPilot captures the wait evidence while each query is running, then checks a local model's proposed diagnostic against that evidence.
+
+## Inspect the result in one minute
+
+Download [checkout-review.html](https://github.com/goatedAreeeb/IncidentPilot/raw/refs/heads/main/experiments/checkout-review.html) and open it in a browser. The file works offline. It is a read-only snapshot from a controlled Docker run with real HTTP requests, PostgreSQL, Strands Agents and Qwen. The trace and span IDs are aliases.
+
+| Captured case | Evidence | Agent behavior | Investigation time |
+| --- | --- | --- | ---: |
+| Blocked statement | 12 lock samples, no sleeps | Inspected locks. The matching guide ranked second. | 41.19 s |
+| Delayed statement | 12 sleep samples, no blockers | Inspected duration. The matching guide ranked first. | 8.84 s |
+| Lock timeout | SQLSTATE `55P03` | The first response skipped retrieval. The workflow forced a lookup. | 80.71 s |
+| Missing samples | New trace with no matching evidence | Stopped before inference | 35 ms |
+
+These are individual observations, including setup and provider overhead. Qwen tied the wait rule on the two cancellations.
+
+**Where the model failed.** On 16 designed policy cases, Qwen agreed with the policy 12 times and proposed two unsupported inspections. Replaying the evidence guard blocked both but still missed two valid inspections. The rule alone matched its specification on all 16 cases. The model's effect on human decision quality is still unknown. See [predictions and outage results](experiments/DIAGNOSTIC_REVIEW.md) and the [engineering assessment](docs/PORTFOLIO_REVIEW.md).
+
+From a checkout with Python 3.12, verify the saved dashboard, recompute detector totals and rescore the two prompt variants without installing dependencies or calling a model.
+
+```powershell
+python -S -m benchmarks.review
+```
+
+**Scope.** The lab injects controlled faults. The separate simulator covers synthetic cases. Public CloudWatch data is used for detection only. Production deployment, independent incident labels and operator benefit remain unverified.
 
 ## Diagnose two requests with the same error
 
@@ -17,7 +40,7 @@ python scripts/run_lab.py --check
 python scripts/run_lab.py
 ```
 
-The check verifies Docker Desktop, Compose and the Linux engine without starting containers. On Windows the launcher also checks standard per-user and system Docker Desktop locations if the CLI is missing from PATH. Add `--forest` to both commands to check and use the optional ML dependencies.
+The check verifies Docker Desktop, Compose and the Linux engine without starting containers. On Windows the launcher also checks standard per-user and system Docker Desktop locations if the CLI is missing from PATH. Add `--forest` to both commands to check and use the optional ML dependencies. Add `--study` to the run command for 32 additional local model decisions and an outage drill. The drill stops only the disposable model service.
 
 The first run downloads container images and two models. No cloud keys are needed. Open **dashboard.html** in the printed results directory after teardown. On GitHub, download and extract the **incidentpilot-live** artifact from a successful lab run. Open the same file offline.
 

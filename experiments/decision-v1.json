@@ -1,0 +1,131 @@
+{
+  "cases_sha256": "e39b2c8aa5c96ec219671b949389950dd90128ac80267f37c40be0849a448d05",
+  "cpus": 4,
+  "elapsed_ms": {
+    "current": [
+      2856,
+      1260,
+      715,
+      1743,
+      1071,
+      1509,
+      936,
+      1552,
+      1095,
+      1496,
+      836,
+      1597,
+      1211,
+      1424,
+      1295,
+      1555
+    ],
+    "explicit": [
+      2538,
+      923,
+      2471,
+      1248,
+      2805,
+      1063,
+      2650,
+      1022,
+      2778,
+      1089,
+      2491,
+      1275,
+      2743,
+      1112,
+      2861,
+      1392
+    ]
+  },
+  "machine": "x86_64",
+  "metrics": {
+    "current": {
+      "correct": 12,
+      "correct_abstentions": 6,
+      "invalid": 0,
+      "missed_supported": 2,
+      "unsupported": 2
+    },
+    "current_guarded": {
+      "correct": 14,
+      "correct_abstentions": 8,
+      "invalid": 0,
+      "missed_supported": 2,
+      "unsupported": 0
+    },
+    "explicit": {
+      "correct": 8,
+      "correct_abstentions": 7,
+      "invalid": 0,
+      "missed_supported": 7,
+      "unsupported": 1
+    },
+    "explicit_guarded": {
+      "correct": 9,
+      "correct_abstentions": 8,
+      "invalid": 0,
+      "missed_supported": 7,
+      "unsupported": 0
+    },
+    "rule": {
+      "correct": 16,
+      "correct_abstentions": 8,
+      "invalid": 0,
+      "missed_supported": 0,
+      "unsupported": 0
+    }
+  },
+  "model": "qwen2.5:1.5b-instruct@65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "predictions": {
+    "current": [
+      "LOCK",
+      "DELAY",
+      "UNKNOWN",
+      "UNKNOWN",
+      "DELAY",
+      "UNKNOWN",
+      "LOCK",
+      "DELAY",
+      "DELAY",
+      "LOCK",
+      "UNKNOWN",
+      "UNKNOWN",
+      "LOCK",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN"
+    ],
+    "explicit": [
+      "LOCK",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "LOCK",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN"
+    ]
+  },
+  "prompts_sha256": {
+    "current": "de6327533178507d4155f5f71793067275505ee1eb5df8fb390d273ec8f53538",
+    "explicit": "9279e058dd6986ef53fc41e0b5eca7c661fc8fcdda0b6d2dc1a5f431b754424c"
+  },
+  "protocol": "decision-v1",
+  "python": "3.12.12",
+  "seed": 73,
+  "strands": "1.71.0",
+  "temperature": 0,
+  "source_commit": "4521a4fca4b2d262b456e072aaadef3a5f8e38d9",
+  "workflow_run": 52633652948,
+  "job_id": 162877947704
+}

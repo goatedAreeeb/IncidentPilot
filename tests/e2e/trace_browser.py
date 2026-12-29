@@ -30,6 +30,10 @@ class TraceBrowser(unittest.TestCase):
 
     def test_backed_diagnoses_and_keyboard_navigation(self):
         page = self.page
+        expect(page.locator("#contrast .pair")).to_have_count(2)
+        expect(page.locator("#contrast")).to_contain_text("Wait rule LOCK")
+        expect(page.locator("#contrast")).to_contain_text("Qwen DELAY")
+        expect(page.locator("#timing")).to_contain_text("Investigation after capture")
         expect(page.locator("#chart .track")).to_have_count(4)
         expect(page.locator("#sources")).to_contain_text("trace-BLKDL")
         expect(page.locator("#draft")).to_contain_text("Unverified model draft")
@@ -52,12 +56,26 @@ class TraceBrowser(unittest.TestCase):
         expect(page.locator("#chart .track")).to_have_count(0)
         expect(page.locator("#sources")).to_be_empty()
         page.get_by_role("button", name="Caller timeout").click()
+        expect(page.locator("#timing")).to_be_empty()
         expect(page.locator("#chart .track")).to_have_count(2)
         expect(page.locator("#sources")).to_contain_text("trace-UP504")
         expect(page.locator("#case")).not_to_contain_text("SQLSTATE")
         expect(page.locator("#draft")).to_be_empty()
         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         page.screenshot(path=OUTPUT / "mobile.png", full_page=True)
+
+    def test_standalone_example_and_fallback_disclosure(self):
+        page = self.page
+        page.goto(Path("experiments/checkout-review.html").resolve().as_uri())
+        expect(page.locator("#takeaway")).to_contain_text("2 of 2")
+        expect(page.locator("#timing")).to_contain_text("41.19 s")
+        expect(page.locator("#sources")).to_contain_text("database rank 2")
+        page.get_by_role("button", name="Lock timeout").click()
+        expect(page.locator("#timing")).to_contain_text("80.71 s")
+        expect(page.locator(".fallback")).to_contain_text("skipped retrieval")
+        page.get_by_role("button", name="Missing samples").click()
+        expect(page.locator(".fallback")).to_have_count(0)
+        expect(page.locator("#draft")).to_be_empty()
 
 
 if __name__ == "__main__":

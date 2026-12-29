@@ -17,6 +17,14 @@
   <noscript>This offline report needs JavaScript. The same results are in study.json.</noscript>
   <div class="row heading"><div><span class="label">Service lab &nbsp; / &nbsp; Controlled faults</span>
     <h1>Checkout investigations</h1></div><a href="#comparison">Compare detectors ↓</a></div>
+  <section class="paired" aria-labelledby="pairedTitle">
+    <div class="row between">
+      <h2 id="pairedTitle">Two cancellations with SQLSTATE 57014</h2>
+      <span class="label">Measured waits</span>
+    </div>
+    <div id="contrast"></div>
+    <p id="takeaway"></p>
+  </section>
   <div class="layout">
     <aside aria-label="Captured cases">
       <div class="row between"><h2>Cases</h2><span class="label" id="count"></span></div>
@@ -26,6 +34,7 @@
     <section id="case" tabindex="-1" aria-labelledby="title">
       <div class="row between"><h2 id="title" aria-live="polite"></h2><span id="outcome"></span></div>
       <div class="meta" id="meta"></div>
+      <div id="timing"></div>
       <h3>Request waterfall</h3>
       <div id="chart"></div>
       <div id="findings"></div>

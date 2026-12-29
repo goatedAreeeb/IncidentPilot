@@ -1,7 +1,7 @@
 name: PostgreSQL and Strands
 on:
   push:
-    paths: ['stage2/**', 'benchmarks/cancellations.py', 'benchmarks/trace_study.py', 'web/traces/**', 'tests/e2e/trace_browser.py', 'scripts/run_lab.py', 'requirements-eval.lock', 'requirements-browser.lock', '.github/workflows/live.yml', 'infra/agentcore.yaml', 'infra/test_cloud_policy.py']
+    paths: ['stage2/**', 'benchmarks/cancellations.py', 'benchmarks/trace_study.py', 'experiments/checkout-review.html', 'web/traces/**', 'tests/e2e/trace_browser.py', 'scripts/run_lab.py', 'requirements-eval.lock', 'requirements-browser.lock', '.github/workflows/live.yml', 'infra/agentcore.yaml', 'infra/test_cloud_policy.py']
   workflow_dispatch:
 permissions:
   contents: read

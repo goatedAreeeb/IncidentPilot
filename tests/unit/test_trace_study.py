@@ -2,7 +2,7 @@ import json
 import unittest
 from copy import deepcopy
 
-from benchmarks.trace_study import TARGETS, analyze, detectors, render
+from benchmarks.trace_study import TARGETS, analyze, detectors, example_view, render
 from stage2.evidence import GUIDES
 from stage2.paths import TEST, TRAIN
 from stage2.providers import CHAT, EMBED, PINNED
@@ -18,6 +18,8 @@ def fixture():
     guide = GUIDES["55P03"]
     reports[1].update(
         guide=dict(id="pg-55P03", version=1, title=guide.title, check=guide.check),
+        candidates=["55P03"],
+        retrieval_route="required_read",
         unverified_model_draft="The lock timeout blocked this read.",
     )
     timeout = dict(reason="catalog_read_timeout", spans=spans(65)["spans"][:2])
@@ -26,7 +28,9 @@ def fixture():
     )
     encoder = EMBED + "@" + PINNED[EMBED]
     for i, row in enumerate(reports):
-        row.update(encoder=encoder, model=CHAT + "@" + PINNED[CHAT])
+        row.update(encoder=encoder, model=CHAT + "@" + PINNED[CHAT], investigation_ms=1350)
+        if i in (2, 3):
+            row["retrieval_route"] = "verified_model_choice"
         if i == 5:
             continue
         event = row["evidence"]
@@ -48,6 +52,28 @@ def study(rows, checks):
 
 
 class TraceStudyTests(unittest.TestCase):
+    def test_reviewer_view_preserves_latency_and_removes_identifiers(self):
+        data = study(*fixture())
+        html = render(example_view(data))
+        for case in data["cases"]:
+            self.assertNotIn(case["trace"], html)
+            for span in case["spans"]:
+                self.assertNotIn('"id": "' + span["id"] + '"', html)
+        self.assertIn('"investigation_ms": 1350', html)
+        self.assertIn('"rule": "LOCK"', html)
+
+    def test_inconsistent_investigation_is_not_displayed(self):
+        for position, key, value in (
+            (1, "investigation_ms", True),
+            (3, "wait_rule", "DELAY"),
+            (2, "candidates", ["40P01"]),
+            (2, "retrieval_route", "invented"),
+        ):
+            rows, checks = fixture()
+            rows[position][key] = value
+            with self.assertRaises(ValueError):
+                study(rows, checks)
+
     def test_render_only_inert_data_and_relative_clocks(self):
         data = study(*fixture())
         data["cases"][2]["draft"] = "</script><script>alert(1)</script>"

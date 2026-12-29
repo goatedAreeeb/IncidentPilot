@@ -17,6 +17,7 @@ from stage2.paths import TEST, TRAIN, validate_path
 from stage2.providers import CHAT, EMBED, PINNED
 from stage2.triage import DIGEST, parse, route, unique
 from stage2.triage import GUIDES as PROCEDURES
+from stage2.waits import WaitSamples
 
 SEED = 73
 TITLES = (
@@ -143,6 +144,10 @@ def analyze(raw: bytes, reviews: bytes, forest: bool = False) -> dict:
         )
         if "evidence" in row:
             detail["event"] = row["evidence"]
+            duration = row.get("investigation_ms")
+            if type(duration) is not int or duration < 0:
+                raise ValueError("invalid investigation latency")
+            detail["investigation_ms"] = duration
         if target:
             detail["procedure"] = procedure(results.pop(trace), target)
         if row.get("status") == "review":
@@ -152,14 +157,35 @@ def analyze(raw: bytes, reviews: bytes, forest: bool = False) -> dict:
                 id="pg-" + code, title=guide.title, version=1, check=guide.check
             ):
                 raise ValueError("incorrect guide version")
+            expected_routes = (
+                {"required_read", "model"} if target == "LCKTO" else {"verified_model_choice"}
+            )
+            candidates = row["candidates"]
+            if (
+                row.get("retrieval_route") not in expected_routes
+                or not isinstance(candidates, list)
+                or not 1 <= len(candidates) <= 3
+                or code not in candidates
+                or len(set(candidates)) != len(candidates)
+                or not set(candidates) <= set(GUIDES)
+            ):
+                raise ValueError("unsupported retrieval route or candidates")
             detail.update(
                 guide=row["guide"],
+                guide_rank=candidates.index(code) + 1,
+                retrieval_route=row["retrieval_route"],
                 draft=advisory(row["unverified_model_draft"], row["evidence"]["code"]),
             )
             if "model_choice" in row:
                 waits = row["wait_evidence"]
+                rule = WaitSamples(
+                    waits["blocked"], waits["sleeping"], waits["other"]
+                ).supported_check()
+                if rule is None or row.get("wait_rule", rule.value) != rule.value:
+                    raise ValueError("inconsistent wait rule")
                 detail.update(
                     choice=row["model_choice"],
+                    rule=rule.value,
                     waits={k: waits[k] for k in ("blocked", "sleeping", "other")},
                 )
         cases.append(detail)
@@ -188,6 +214,20 @@ def analyze(raw: bytes, reviews: bytes, forest: bool = False) -> dict:
             review_sha256=hashlib.sha256(reviews).hexdigest(),
         ),
     )
+
+
+def example_view(result: dict) -> dict:
+    """Replace identifiers in a reviewed, controlled lab result before sharing."""
+    view = copy.deepcopy(result)
+    view["manifest"]["identifiers"] = "Example aliases, measured durations"
+    for i, case in enumerate(view["cases"], 1):
+        alias = f"example-{i:02d}"
+        case["trace"] = alias
+        if "event" in case:
+            case["event"]["trace"] = alias
+        for j, span in enumerate(case["spans"], 1):
+            span.update(trace=alias, id=f"s{j}", parent=f"s{j - 1}" if j > 1 else None)
+    return view
 
 
 def render(result: dict) -> str:

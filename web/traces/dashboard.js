@@ -37,7 +37,7 @@ function waterfall(spans) {
 function select(i) {
   const item = cases[i];
   const {event, procedure, guide, draft, waits, alarms, spans, status} = item;
-  for (const id of ["chart","findings","sources","draft","history"]) get(id).replaceChildren();
+  for (const id of ["chart","findings","sources","draft","history","timing"]) get(id).replaceChildren();
   [...get("list").children].forEach((btn, index) => btn.setAttribute("aria-pressed", String(index === i)));
   get("title").textContent = item.title;
   get("outcome").textContent = statusNames[status];
@@ -45,6 +45,12 @@ function select(i) {
   const request = spans.length ? "HTTP " + (event?.http_status ?? 504) : "Withheld trace";
   get("meta").textContent = request + (event ? " · SQLSTATE " + event.code : " · No catalog reply")
     + (spans.length ? " · " + ms(duration(spans[0])) : "");
+  if (item.investigation_ms != null) {
+    const timing = get("timing");
+    put(timing, "span", "Investigation after capture");
+    const seconds = item.investigation_ms / 1000;
+    put(timing, "strong", seconds < 1 ? item.investigation_ms + " ms" : seconds.toFixed(2) + " s");
+  }
   waterfall(spans);
   const findings = get("findings");
   if (procedure) put(findings, "p", procedure.fact);
@@ -66,7 +72,10 @@ function select(i) {
     if (guide) {
       put(sources, "strong", guide.title);
       put(sources, "p", guide.check);
-      put(sources, "small", guide.id + " · v" + guide.version);
+      put(sources, "small", guide.id + " · v" + guide.version + " · database rank " + item.guide_rank);
+      if (item.retrieval_route === "required_read") {
+        put(sources, "p", "The first answer skipped retrieval. The workflow discarded it and required a guide lookup.", "fallback");
+      }
     }
   }
   if (draft) {
@@ -81,6 +90,18 @@ function select(i) {
     .map(([id, score]) => id + " " + score.toFixed(6)).join(" / "));
 }
 
+const paired = cases.filter(c => c.waits);
+for (const item of paired) {
+  const card = put(get("contrast"), "div", null, "pair");
+  put(card, "strong", item.title);
+  put(card, "small", "Inventory read · " + item.event.elapsed_ms + " ms");
+  const {blocked, sleeping, other} = item.waits;
+  put(card, "span", blocked + " blocked · " + sleeping + " sleeping · " + other + " other");
+  put(card, "b", "Wait rule " + item.rule + " · Qwen " + item.choice);
+}
+const matches = paired.filter(c => c.rule === c.choice).length;
+get("takeaway").textContent = "Qwen matched the rule on " + matches + " of " + paired.length
+  + " decisions. These cases show no advantage over the rule. The draft still needs review.";
 get("count").textContent = cases.length + " recorded";
 cases.forEach((item, i) => {
   const btn = put(get("list"), "button", item.title, item.status);

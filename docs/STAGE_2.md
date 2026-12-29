@@ -29,6 +29,10 @@ python scripts/run_lab.py --forest
 
 To regenerate the dashboard from a trusted extracted artifact without a database or model server, use `python -m benchmarks.trace_study artifacts/live --forest`. Omit `--forest` to use only the standard library. The scorer reads `capture.jsonl` and `reviews.json`. It rewrites the local dashboard, `study.json`, `observations.jsonl` and `diagnostics.json`. Replay records the scoring host and preserves the source hashes. Use a copy to retain the original manifest. The SQL retrieval comparison is in `retrieval.json`.
 
+### Reviewing a recorded investigation
+
+Open [the recorded dashboard](../experiments/checkout-review.html) directly from a checkout. Its inputs are an approved projection of a measured Windows lab run. The seven cases use relative times and aliases. The original logs, database, and absolute identifiers stay outside Git. `python -S -m benchmarks.review` checks the reviewed payload hash, compares the HTML with the current UI assets, recomputes the wait rule, checks the displayed procedures, counts detector predictions and scores the stored model responses. It cannot authenticate the original host or independently reproduce primary measurements.
+
 ### Following a request
 
 The credential-free [checkout service](../stage2/checkout.py) starts a fresh OpenTelemetry trace even if an incoming client supplied headers. It forwards a sampled W3C trace parent to a fixed catalog endpoint. The catalog passes the context explicitly to the database worker. The four measured intervals cover checkout, the HTTP client, the catalog handler and its inventory statement. The last span measures the client call to PostgreSQL. Setup, wait sampling and response processing can add time outside that span.
@@ -71,6 +75,14 @@ The [index](../stage2/store.py) binds each passage to a corpus hash and encoder.
 Only after verification does the writer receive a short description of the observed wait and the retrieved diagnostic check. Its prompt asks it to retain the first sentence and suggest a next check. The application rejects unsupported identifiers, conflicting wait terms and certain unsafe text. It does not guarantee verbatim reproduction or factual accuracy. A person must review the result. The model's first choice is scored separately from draft acceptance.
 
 The original 55P03 path still permits one model-initiated guide search or a mandatory read if the first answer bypasses retrieval. Each path allows at most two model turns and one guide search. Cancellations add one trace lookup. The 16-question retrieval comparison and [public CPU study](../experiments/CLOUDWATCH.md) remain independent of this diagnostic check.
+
+### Measuring choices and model failure
+
+Run `python scripts/run_lab.py --study` to produce `decisions.json` and `outage.json` alongside the normal lab artifacts. The [protocol](../benchmarks/DECISION_PROTOCOL.md) includes the 16 cases, two prompts, scoring and limits. The study runs in the credential-free checkout container, uses only local inference and does not change the live diagnostic prompt.
+
+During normal operation the local provider checks both model digests on first use in each investigation. Healthy requests and missing or ambiguous wait evidence finish without contacting Ollama. A rejected pin or unavailable local model registry yields a partial report with reason `model_unavailable`. The model and encoder fields name configured targets. The audit shows actual calls. A statement cancellation retains its trace-bound counts and, if supported, a separate `wait_rule`. It cannot acquire an unverified model choice or draft through this fallback.
+
+The outage drill stops the model container after the normal run. It issues new HTTP requests and verifies six saved outcomes, including withheld evidence. Hosted CI also checks claim counts, duplicate rejection and inaccessible samples after report persistence. These checks cover provider outages. A worker process crash or DB failure between claiming and saving still needs reconciliation.
 
 ### Failure handling
 

@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from stage2.evidence import Observation
 from stage2.investigate import investigate
+from stage2.providers import Local, ModelUnavailable
 from stage2.runtime import app, capacity, db_settings
 from stage2.store import fuse
 from stage2.waits import WaitSamples
@@ -92,6 +93,39 @@ class CancellationTests(unittest.TestCase):
     def test_probe_errors_do_not_leak(self):
         self.index.cancel_waits.side_effect = RuntimeError("private SQL text")
         report = asyncio.run(investigate(self.event, self.index, self.provider, lab_waits=True))
+        self.assertEqual(report["status"], "partial")
+        self.assertNotIn("private", json.dumps(report))
+        self.provider.model.assert_not_called()
+
+    def test_local_readiness_is_independent_of_model_availability(self):
+        with patch("httpx.Client") as client:
+            provider = Local()
+            http = client.return_value
+            http.get.return_value.json.return_value = {"models": []}
+            healthy = Observation(uuid4().hex, "00000", 1, 200)
+            self.assertEqual(
+                asyncio.run(investigate(healthy, self.index, provider))["status"], "healthy"
+            )
+            self.index.cancel_waits.return_value = None
+            missing = asyncio.run(investigate(self.event, self.index, provider, lab_waits=True))
+            self.assertEqual(missing["reason"], "missing_wait_samples")
+            http.get.assert_not_called()
+            self.index.cancel_waits.return_value = WaitSamples(0, 5, 1)
+            partial = asyncio.run(investigate(self.event, self.index, provider, lab_waits=True))
+            self.assertEqual(partial["reason"], "model_unavailable")
+            self.assertEqual(partial["wait_rule"], "DELAY")
+            self.assertNotIn("model_choice", partial)
+            self.assertEqual(partial["audit"], ["read_wait_samples"])
+            with self.assertRaises(ModelUnavailable):
+                provider.embed("read")
+            http.post.assert_not_called()
+            self.index.diagnostic_search.assert_not_called()
+
+    def test_initial_index_failure_returns_redacted_report(self):
+        self.index.populate.side_effect = RuntimeError("private database details")
+        event = Observation(uuid4().hex, "55P03", 180, 503)
+        report = asyncio.run(investigate(event, self.index, self.provider))
+        self.assertEqual(report["reason"], "provider_or_tool_failure")
         self.assertEqual(report["status"], "partial")
         self.assertNotIn("private", json.dumps(report))
         self.provider.model.assert_not_called()

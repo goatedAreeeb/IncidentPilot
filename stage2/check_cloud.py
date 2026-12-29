@@ -28,7 +28,7 @@ class CloudImageTests(unittest.TestCase):
         self.assertEqual(os.environ["PILOT_RUNTIME"], "agentcore")
         self.assertNotIn("ENABLE_BEDROCK", os.environ)
         self.assertNotIn("PILOT_CLOUD_APPROVED", os.environ)
-        for module in ("lab", "catalog", "retrieval_eval", "test_runtime"):
+        for module in ("lab", "catalog", "retrieval_eval", "outage_check", "test_runtime"):
             self.assertIsNone(importlib.util.find_spec("stage2." + module))
         self.assertGreater(
             len(ssl.create_default_context(cafile="/app/rds-ca.pem").get_ca_certs()), 0

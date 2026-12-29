@@ -5,6 +5,7 @@ from dataclasses import asdict
 from importlib.metadata import version
 
 from stage2.evidence import GUIDE_SHA, GUIDES, DraftRejected, Observation, advisory
+from stage2.providers import ModelUnavailable
 from stage2.store import Index, body
 from stage2.waits import Check, cancellation_draft, parse_check
 
@@ -65,6 +66,7 @@ async def investigate(
                 return {**report, "reason": "wait_source_unavailable"}
             async with asyncio.timeout(90):
                 return await investigate_cancellation(event, index, provider, report, limit)
+        await asyncio.to_thread(index.populate)
         agent = Agent(
             model=provider.model(),
             tools=[search_runbooks],
@@ -110,6 +112,8 @@ async def investigate(
         }
     except TimeoutError:
         return {**report, "reason": "deadline"}
+    except ModelUnavailable:
+        return {**report, "reason": "model_unavailable"}
     except DraftRejected as exc:
         return {**report, "reason": "rejected_output", "category": str(exc)}
     except Exception as exc:
@@ -137,6 +141,7 @@ async def investigate_cancellation(
     supported = samples.supported_check()
     if supported is None:
         return {**report, "reason": "ambiguous_wait_samples"}
+    report["wait_rule"] = supported.value
 
     async def ask(instructions: str, prompt: str):
         agent = Agent(

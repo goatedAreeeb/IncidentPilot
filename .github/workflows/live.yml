@@ -81,6 +81,15 @@ jobs:
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples')" = 2
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT has_table_privilege('investigator','pilot.wait_samples','SELECT')")" = f
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples s CROSS JOIN LATERAL pilot.cancel_waits(s.trace,s.elapsed_ms)')" = 0
+      - name: Verify evidence survives a stopped model service
+        run: |
+          set -o pipefail
+          docker compose stop models
+          docker compose run --rm --no-deps -T fixture python -m stage2.outage_check | tee artifacts/live/outage.json
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.claims')" = 12
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.reports')" = 12
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.claims LEFT JOIN pilot.reports USING(trace) WHERE report IS NULL')" = 0
+          test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples s CROSS JOIN LATERAL pilot.cancel_waits(s.trace,s.elapsed_ms)')" = 0
       - name: Check the offline investigation dashboard in Chromium
         run: |
           python -m pip install -r requirements-browser.lock

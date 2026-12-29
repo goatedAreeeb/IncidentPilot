@@ -13,28 +13,45 @@ PINNED = {
 }
 
 
+class ModelUnavailable(RuntimeError):
+    """The local service could not prove that the configured models are available."""
+
+
 class Local:
     dimension = 384
+    encoder = EMBED + "@" + PINNED[EMBED]
+    name = CHAT + "@" + PINNED[CHAT]
 
     def __init__(self):
         import httpx
 
         self.http = httpx.Client(base_url=LOCAL, timeout=25, trust_env=False)
-        response = self.http.get("/api/tags")
-        response.raise_for_status()
-        tags = {x["name"]: x["digest"] for x in response.json()["models"]}
+        self._verified = False
+
+    def verify(self) -> None:
+        """Check pins before first provider use, once per investigation."""
+        if self._verified:
+            return
+        import httpx
+
+        try:
+            response = self.http.get("/api/tags", timeout=5)
+            response.raise_for_status()
+            tags = {x["name"]: x["digest"] for x in response.json()["models"]}
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            raise ModelUnavailable from exc
         if any(tags.get(name) != sha for name, sha in PINNED.items()):
-            self.http.close()
-            raise ValueError("unexpected model digest")
-        self.encoder = EMBED + "@" + tags[EMBED]
-        self.name = CHAT + "@" + tags[CHAT]
+            raise ModelUnavailable
+        self._verified = True
 
     def embed(self, text: str) -> list[float]:
+        self.verify()
         r = self.http.post("/api/embed", json={"model": EMBED, "input": text, "truncate": False})
         r.raise_for_status()
         return r.json()["embeddings"][0]
 
     def model(self):
+        self.verify()
         from strands.models.ollama import OllamaModel
 
         return OllamaModel(

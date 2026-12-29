@@ -13,8 +13,11 @@ Qwen chooses a diagnostic from those observations. The [AWS Strands](https://git
 Run [PostgreSQL and Strands](https://github.com/goatedAreeeb/IncidentPilot/actions/workflows/live.yml) on GitHub Actions or start Docker with Linux containers and run this from the repository root with Python 3.12.
 
 ```powershell
+python scripts/run_lab.py --check
 python scripts/run_lab.py
 ```
+
+The check verifies Docker Desktop, Compose and the Linux engine without starting containers. On Windows the launcher also checks standard per-user and system Docker Desktop locations if the CLI is missing from PATH. Add `--forest` to both commands to check and use the optional ML dependencies.
 
 The first run downloads container images and two models. No cloud keys are needed. Open **dashboard.html** in the printed results directory after teardown. On GitHub, download and extract the **incidentpilot-live** artifact from a successful lab run. Open the same file offline.
 

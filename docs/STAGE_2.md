@@ -4,13 +4,14 @@ Stage 2A is a disposable, end-to-end service test and an independent public tele
 
 ## 2A — Reproduce the lab
 
-On Windows, start Docker Desktop with the Linux engine and Compose v2. From a checkout at the repository root, use Python 3.12. No Python packages outside the standard library are required on the host for this command.
+On Windows, start Docker Desktop with the Linux engine and Compose v2 or newer. From the repository root, use Python 3.12. The default command needs only the Python standard library on the host.
 
 ```powershell
-docker version
-docker compose version
+python scripts/run_lab.py --check
 python scripts/run_lab.py
 ```
+
+The first command checks the CLI, Compose, Linux engine and configuration without downloading models, building images or creating containers. The launcher checks PATH first, then Docker Desktop's per-user and system install folders on Windows. It makes the CLI directory available to child processes so Compose can find its helpers. The user's PATH stays unchanged.
 
 The [runner](../scripts/run_lab.py) prepares random passwords and a fresh Compose project. It builds the lab image and downloads two models in a separate container that cannot access the lab network. The [Compose file](../stage2/compose.yaml) exposes no host ports. The database uses temporary storage. The runner removes that project's containers and model volume on normal or error exit. Images remain cached. Downloads need internet and several GB of free disk space. Run one checkout at a time because the local lab image tag is shared.
 
@@ -22,6 +23,7 @@ The default local command compares the fixed threshold and nearest neighbors. To
 
 ```powershell
 python -m pip install -r requirements-eval.lock
+python scripts/run_lab.py --check --forest
 python scripts/run_lab.py --forest
 ```
 
@@ -74,7 +76,10 @@ The original 55P03 path still permits one model-initiated guide search or a mand
 
 | Symptom | Meaning and response |
 | --- | --- |
-| Docker reports a missing or inaccessible engine | Check that the server section of `docker version` works from the same terminal and Linux containers are enabled. |
+| Docker CLI not found | For a custom install, put the folder containing `docker.exe` on PATH in this PowerShell session and rerun the check. A standard Docker Desktop install is detected automatically. |
+| Compose unavailable | Check that the selected Docker CLI has the Compose plugin. When several versions are installed, the first on PATH takes priority. |
+| Engine unreachable or access denied | Start Docker Desktop and run the check in the same user's PowerShell. An isolated terminal can have different engine permissions. Check the active Docker context before retrying. |
+| Linux engine required | Switch Docker Desktop to Linux containers and wait for it to finish starting. |
 | Model pull fails or a digest changes | Check registry access and upstream provenance. Compare [model pins](../stage2/providers.py) with the intended distribution before reviewing any update. A missing model must fail the test. |
 | HTTP 413, 415 or 422 | The private API requires JSON up to 1,024 bytes, no duplicate keys, exactly four fields, a hex UUID4 and a supported status pair. Do not send prompts or raw logs. |
 | HTTP 409 or 429 | Duplicate trace or two active requests in this process. Respect admission limits. A crash after the claim requires operator reconciliation. There is no automatic takeover of a claim. |

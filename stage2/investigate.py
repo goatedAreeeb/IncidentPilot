@@ -7,7 +7,7 @@ from importlib.metadata import version
 from stage2.evidence import GUIDE_SHA, GUIDES, DraftRejected, Observation, advisory
 from stage2.providers import ModelUnavailable
 from stage2.store import Index, body
-from stage2.waits import Check, cancellation_draft, parse_check
+from stage2.waits import Check, cancellation_draft, diagnostic_prompt, parse_check
 
 INSTRUCTIONS = """You investigate PostgreSQL incidents. First call the search_runbooks tool once with no arguments to retrieve verified troubleshooting facts. After receiving the result, write two short sentences in plain English. Include the exact SQLSTATE code, what that observation means and one diagnostic check from the retrieved guide. Never issue commands, request credentials or propose writes. Use only the returned evidence. Do not repeat the tool call."""
 
@@ -121,12 +121,27 @@ async def investigate(
         return {**report, "reason": "provider_or_tool_failure", "error_type": type(exc).__name__}
 
 
+async def ask(provider, limit, instructions: str, prompt: str) -> str:
+    """One tool-free Strands turn. The caller supplies a bounded model hook."""
+    from strands import Agent
+    from strands.hooks import BeforeModelCallEvent
+
+    agent = Agent(
+        model=provider.model(),
+        system_prompt=instructions,
+        callback_handler=None,
+        retry_strategy=None,
+    )
+    agent.add_hook(limit, BeforeModelCallEvent)
+    response = await agent.invoke_async(prompt)
+    return str(response) if response.stop_reason == "end_turn" else ""
+
+
 async def investigate_cancellation(
     event: Observation, index: Index, provider, report: dict, limit
 ) -> dict:
     """A model proposes a diagnostic. Independent samples authorize one read or none."""
     from strands import Agent, tool
-    from strands.hooks import BeforeModelCallEvent
 
     audit = report["audit"]
     audit.append("read_wait_samples")
@@ -143,21 +158,7 @@ async def investigate_cancellation(
         return {**report, "reason": "ambiguous_wait_samples"}
     report["wait_rule"] = supported.value
 
-    async def ask(instructions: str, prompt: str):
-        agent = Agent(
-            model=provider.model(),
-            system_prompt=instructions,
-            callback_handler=None,
-            retry_strategy=None,
-        )
-        agent.add_hook(limit, BeforeModelCallEvent)
-        response = await agent.invoke_async(prompt)
-        return str(response) if response.stop_reason == "end_turn" else ""
-
-    selection = await ask(
-        "Select a PostgreSQL diagnostic. Reply with exactly one word: LOCK for blocking transactions, DELAY for a sleep delay, or UNKNOWN for insufficient evidence.",
-        f"A statement was cancelled. The database observed {samples.describe()}. Which diagnostic applies? Answer only LOCK, DELAY or UNKNOWN.",
-    )
+    selection = await ask(provider, limit, *diagnostic_prompt(samples))
     check = parse_check(selection)
     if check is None:
         return {**report, "reason": "no_valid_diagnostic_choice"}
@@ -213,6 +214,8 @@ async def investigate_cancellation(
         else "The statement was cancelled during a sleep delay."
     )
     draft = await ask(
+        provider,
+        limit,
         "Write a database incident note in plain English. Keep the first sentence exactly as supplied. Add one short sentence suggesting a check from the guidance. Stay under 35 words. Do not discuss alternatives or issue commands.",
         f"First sentence: {finding}\nGuidance for the {focus}: {report['guide']['check']}\nReturn just the two sentences.",
     )

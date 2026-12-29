@@ -140,6 +140,20 @@ class LabRunnerTests(unittest.TestCase):
 
     @patch("scripts.run_lab.shutil.which", return_value="docker")
     @patch("scripts.run_lab.subprocess.run")
+    def test_optional_study_stops_only_the_lab_model_after_scoring(self, process, _docker):
+        with patch("builtins.print"):
+            output = run(study=True)
+        self.assertTrue((output / "decisions.json").is_file())
+        self.assertTrue((output / "outage.json").is_file())
+        calls = [c.args[0] for c in process.call_args_list[-4:]]
+        self.assertEqual(calls[0][-1], "stage2.decision_eval")
+        self.assertEqual(calls[1][-2:], ["stop", "models"])
+        self.assertEqual(calls[2][-1], "stage2.outage_check")
+        self.assertIn("down", calls[3])
+        self.assertTrue(all(c[2:4] == ["-p", output.name] for c in calls))
+
+    @patch("scripts.run_lab.shutil.which", return_value="docker")
+    @patch("scripts.run_lab.subprocess.run")
     def test_runs_retrieval_eval_and_tears_down(self, process, _docker):
         with patch("builtins.print"), patch("scripts.run_lab.importlib.import_module"):
             output = run(forest=True)

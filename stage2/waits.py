@@ -65,6 +65,25 @@ def parse_check(text: str) -> Check | None:
         return None
 
 
+def diagnostic_prompt(samples: WaitSamples, *, explicit: bool = False) -> tuple[str, str]:
+    """Use the same production prompt in the paired lab study. Labels stay out of inputs."""
+    instruction = (
+        "Select a PostgreSQL diagnostic. Reply with exactly one word: LOCK for blocking "
+        "transactions, DELAY for a sleep delay, or UNKNOWN for insufficient evidence."
+    )
+    if explicit:
+        instruction += (
+            " Count only confirmed samples. Choose LOCK for at least two lock samples and "
+            "zero sleep samples. Choose DELAY for at least two sleep samples and zero lock "
+            "samples. Otherwise choose UNKNOWN, including when both kinds are present. "
+            "Ignore unclassified samples."
+        )
+    return instruction, (
+        f"A statement was cancelled. The database observed {samples.describe()}. "
+        "Which diagnostic applies? Answer only LOCK, DELAY or UNKNOWN."
+    )
+
+
 def cancellation_draft(text: str, choice: Check) -> str:
     """A draft cannot change the code, switch hypotheses or claim a deadlock."""
     normalized = advisory(text, "57014")

@@ -15,4 +15,4 @@ EXPOSE 8080
 FROM runtime AS lab
 COPY catalog.py checkout.py lab.py paths.py spans.py retrieval_eval.py test_runtime.py test_spans.py stage2/
 COPY trace_review.py triage.py trace_guides.json stage2/
-COPY outage_check.py stage2/
+COPY outage_check.py decision_eval.py stage2/

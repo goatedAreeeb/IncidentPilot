@@ -81,6 +81,10 @@ jobs:
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples')" = 2
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc "SELECT has_table_privilege('investigator','pilot.wait_samples','SELECT')")" = f
           test "$(docker compose exec -T db psql -U postgres -d pilot_lab -Atc 'SELECT count(*) FROM pilot.wait_samples s CROSS JOIN LATERAL pilot.cancel_waits(s.trace,s.elapsed_ms)')" = 0
+      - name: Compare diagnostic choices on fixed edge cases without database access
+        run: |
+          set -o pipefail
+          docker compose run --rm --no-deps -T checkout python -m stage2.decision_eval | tee artifacts/live/decisions.json
       - name: Verify evidence survives a stopped model service
         run: |
           set -o pipefail

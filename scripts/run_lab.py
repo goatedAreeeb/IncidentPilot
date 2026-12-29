@@ -93,7 +93,7 @@ def check_engine(docker: str, env: dict[str, str]) -> None:
         )
 
 
-def run(*, forest: bool = False, check_only: bool = False) -> Path | None:
+def run(*, forest: bool = False, check_only: bool = False, study: bool = False) -> Path | None:
     docker = find_docker()
     project = "pilot-" + secrets.token_hex(12)
     command = [docker, "compose", "-p", project, "-f", str(ROOT / "stage2" / "compose.yaml")]
@@ -163,6 +163,30 @@ def run(*, forest: bool = False, check_only: bool = False) -> Path | None:
             "stage2.retrieval_eval",
             dest="retrieval.json",
         )
+        if study:
+            compose(
+                "run",
+                "--rm",
+                "--no-deps",
+                "-T",
+                "checkout",
+                "python",
+                "-m",
+                "stage2.decision_eval",
+                dest="decisions.json",
+            )
+            compose("stop", "models")
+            compose(
+                "run",
+                "--rm",
+                "--no-deps",
+                "-T",
+                "fixture",
+                "python",
+                "-m",
+                "stage2.outage_check",
+                dest="outage.json",
+            )
     finally:
         compose("down", "--volumes", "--remove-orphans")
     return output
@@ -170,6 +194,11 @@ def run(*, forest: bool = False, check_only: bool = False) -> Path | None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--study",
+        action="store_true",
+        help="Compare diagnostic prompts and stop the disposable model service to test outages",
+    )
     parser.add_argument(
         "--check",
         action="store_true",
@@ -182,7 +211,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     try:
-        result = run(forest=args.forest, check_only=args.check)
+        result = run(forest=args.forest, check_only=args.check, study=args.study)
         if result is None:
             print("Lab checks passed. Docker Compose and the Linux engine are ready.")
         else:

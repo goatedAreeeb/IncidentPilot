@@ -1,0 +1,264 @@
+[
+  {
+    "cases_sha256": "e39b2c8aa5c96ec219671b949389950dd90128ac80267f37c40be0849a448d05",
+    "cpus": 4,
+    "elapsed_ms": {
+      "current": [
+        2064,
+        1012,
+        602,
+        1226,
+        795,
+        1085,
+        830,
+        1159,
+        840,
+        1138,
+        686,
+        1260,
+        840,
+        1097,
+        1051,
+        1249
+      ],
+      "explicit": [
+        1967,
+        611,
+        1710,
+        1074,
+        2156,
+        755,
+        1878,
+        812,
+        2141,
+        768,
+        1806,
+        975,
+        2162,
+        722,
+        2120,
+        955
+      ]
+    },
+    "machine": "x86_64",
+    "metrics": {
+      "current": {
+        "correct": 8,
+        "correct_abstentions": 5,
+        "invalid": 0,
+        "missed_supported": 5,
+        "unsupported": 3
+      },
+      "current_guarded": {
+        "correct": 11,
+        "correct_abstentions": 8,
+        "invalid": 0,
+        "missed_supported": 5,
+        "unsupported": 0
+      },
+      "explicit": {
+        "correct": 8,
+        "correct_abstentions": 7,
+        "invalid": 0,
+        "missed_supported": 7,
+        "unsupported": 1
+      },
+      "explicit_guarded": {
+        "correct": 9,
+        "correct_abstentions": 8,
+        "invalid": 0,
+        "missed_supported": 7,
+        "unsupported": 0
+      },
+      "rule": {
+        "correct": 16,
+        "correct_abstentions": 8,
+        "invalid": 0,
+        "missed_supported": 0,
+        "unsupported": 0
+      }
+    },
+    "model": "qwen2.5:1.5b-instruct@65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "predictions": {
+      "current": [
+        "LOCK",
+        "DELAY",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "LOCK",
+        "UNKNOWN",
+        "UNKNOWN",
+        "LOCK",
+        "UNKNOWN",
+        "DELAY",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "DELAY"
+      ],
+      "explicit": [
+        "LOCK",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "LOCK",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN"
+      ]
+    },
+    "prompts_sha256": {
+      "current": "de6327533178507d4155f5f71793067275505ee1eb5df8fb390d273ec8f53538",
+      "explicit": "9279e058dd6986ef53fc41e0b5eca7c661fc8fcdda0b6d2dc1a5f431b754424c"
+    },
+    "protocol": "decision-v1",
+    "python": "3.12.12",
+    "seed": 73,
+    "strands": "1.71.0",
+    "temperature": 0,
+    "source_commit": "1f65df9f9f996cd68ca6afcbb7c688fef37a5ee3",
+    "workflow_run": 52634519230,
+    "job_id": 162880855857
+  },
+  {
+    "cases_sha256": "e39b2c8aa5c96ec219671b949389950dd90128ac80267f37c40be0849a448d05",
+    "cpus": 4,
+    "elapsed_ms": {
+      "current": [
+        1529,
+        670,
+        431,
+        856,
+        596,
+        788,
+        528,
+        800,
+        585,
+        813,
+        448,
+        833,
+        611,
+        761,
+        662,
+        859
+      ],
+      "explicit": [
+        1398,
+        436,
+        1252,
+        675,
+        1430,
+        538,
+        1364,
+        537,
+        1547,
+        552,
+        1306,
+        699,
+        1478,
+        570,
+        1523,
+        673
+      ]
+    },
+    "machine": "x86_64",
+    "metrics": {
+      "current": {
+        "correct": 8,
+        "correct_abstentions": 5,
+        "invalid": 0,
+        "missed_supported": 5,
+        "unsupported": 3
+      },
+      "current_guarded": {
+        "correct": 11,
+        "correct_abstentions": 8,
+        "invalid": 0,
+        "missed_supported": 5,
+        "unsupported": 0
+      },
+      "explicit": {
+        "correct": 8,
+        "correct_abstentions": 7,
+        "invalid": 0,
+        "missed_supported": 7,
+        "unsupported": 1
+      },
+      "explicit_guarded": {
+        "correct": 9,
+        "correct_abstentions": 8,
+        "invalid": 0,
+        "missed_supported": 7,
+        "unsupported": 0
+      },
+      "rule": {
+        "correct": 16,
+        "correct_abstentions": 8,
+        "invalid": 0,
+        "missed_supported": 0,
+        "unsupported": 0
+      }
+    },
+    "model": "qwen2.5:1.5b-instruct@65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "predictions": {
+      "current": [
+        "LOCK",
+        "DELAY",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "LOCK",
+        "UNKNOWN",
+        "UNKNOWN",
+        "LOCK",
+        "UNKNOWN",
+        "DELAY",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "DELAY"
+      ],
+      "explicit": [
+        "LOCK",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "LOCK",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN"
+      ]
+    },
+    "prompts_sha256": {
+      "current": "de6327533178507d4155f5f71793067275505ee1eb5df8fb390d273ec8f53538",
+      "explicit": "9279e058dd6986ef53fc41e0b5eca7c661fc8fcdda0b6d2dc1a5f431b754424c"
+    },
+    "protocol": "decision-v1",
+    "python": "3.12.12",
+    "seed": 73,
+    "strands": "1.71.0",
+    "temperature": 0,
+    "source_commit": "1f65df9f9f996cd68ca6afcbb7c688fef37a5ee3",
+    "workflow_run": 52697674486,
+    "job_id": 163089277509
+  }
+]

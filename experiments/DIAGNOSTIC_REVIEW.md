@@ -31,6 +31,20 @@ Qwen accepted both single-sample cases but abstained twice when sufficient evide
 
 The current prompt took 22.151 s summed over 16 calls, median 1,359.5 ms, range 715–2,856 ms. The explicit prompt took 30.461 s, median 1,931.5 ms, range 923–2,861 ms. Elapsed time includes SDK setup per turn and may include cold starts. The small, non-random, paired cases cannot estimate population accuracy or a production latency distribution.
 
+## Repeatability
+
+Two subsequent CI executions repeated the 16 inputs. The first run remains the primary result. These are repeat measurements of the same cases, not 48 independent examples.
+
+| Execution | Current raw | Current guarded | Explicit raw | Explicit guarded | Unsupported current raw / guarded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Initial](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52633652948/job/162877947704) | 12/16 | 14/16 | 8/16 | 9/16 | 2 / 0 |
+| [Review branch](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52634519230/job/162880855857) | 8/16 | 11/16 | 8/16 | 9/16 | 3 / 0 |
+| [Main](https://github.com/goatedAreeeb/IncidentPilot/actions/runs/52697674486/job/163089277509) | 8/16 | 11/16 | 8/16 | 9/16 | 3 / 0 |
+
+Cases 5, 8, 9, 12, 13 and 16 changed between the first and second current-prompt executions. Case 12 is especially instructive. Six blocked and six sleeping observations should force abstention. The first raw answer was UNKNOWN, but both repeats suggested DELAY. The service's pre-inference check would withhold this input. Both repeated runs had identical predictions. The explicit prompt returned identical labels across all three runs but missed seven of eight supported inspections each time.
+
+Recorded digests, seed, temperature, SDK version, Python version, CPU count and machine architecture matched. The study did not record every source of numerical or scheduling variation, so its cause remains open. Treat exact re-scoring of a stored run and reproducibility of new inference as separate properties. The [repeat records](decision-repeats-v1.json) preserve predictions, timings, job identifiers and configuration. Run `python -S -m benchmarks.review` to compare them by case.
+
 ## Model outage
 
 After the study, CI stopped the lab model container and sent fresh requests over the private network. Two healthy observations remained healthy, the lock timeout yielded a partial report, and both cancellations retained the correct wait evidence and separate rule output. The unmatched control stopped before choosing a cause. None produced a model choice, generated draft or retrieved guide. Investigation times were 26–32 ms in this outage drill, which omitted inference entirely.

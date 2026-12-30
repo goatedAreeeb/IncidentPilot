@@ -63,6 +63,24 @@ def verify_decisions(report: dict) -> dict:
     return metrics
 
 
+def compare_runs(reports: list[dict]) -> dict[str, list[int]]:
+    """Return one-based case numbers where repeated model decisions changed."""
+    if len(reports) < 2 or len({r["job_id"] for r in reports}) != len(reports):
+        raise ValueError("distinct runs required")
+    for report in reports:
+        verify_decisions(report)
+        if any(report[k] != reports[0][k] for k in ("python", "machine", "cpus", "strands")):
+            raise ValueError("repeat environment changed")
+    return {
+        variant: [
+            i + 1
+            for i in range(len(CASES))
+            if len({r["predictions"][variant][i] for r in reports}) > 1
+        ]
+        for variant in VARIANTS
+    }
+
+
 def main() -> None:
     view = verify_snapshot((ROOT / "checkout-review.html").read_text(encoding="utf8"))
     report = json.loads(
@@ -77,6 +95,13 @@ def main() -> None:
         print(
             f"{name:18s} {m['correct']:2d} correct, {m['unsupported']:2d} unsupported, {m['invalid']:2d} invalid"
         )
+    repeats = json.loads(
+        (ROOT / "decision-repeats-v1.json").read_text(encoding="utf8"), object_pairs_hook=unique
+    )
+    changes = compare_runs([report, *repeats])
+    for name in VARIANTS:
+        totals = [r["metrics"][name]["correct"] for r in [report, *repeats]]
+        print(f"{name:18s} correct across runs {totals}, cases with disagreement {changes[name]}")
     print("Re-scored saved outputs only. No new model calls.")
 
 

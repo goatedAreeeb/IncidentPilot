@@ -15,7 +15,7 @@ Download [checkout-review.html](https://github.com/goatedAreeeb/IncidentPilot/ra
 
 These are individual observations, including setup and provider overhead. Qwen tied the wait rule on the two cancellations.
 
-**Where the model failed.** On 16 designed policy cases, Qwen agreed with the policy 12 times and proposed two unsupported inspections. Replaying the evidence guard blocked both but still missed two valid inspections. The rule alone matched its specification on all 16 cases. The model's effect on human decision quality is still unknown. See [predictions and outage results](experiments/DIAGNOSTIC_REVIEW.md) and the [engineering assessment](docs/PORTFOLIO_REVIEW.md).
+**Where the model failed.** On the same 16 designed policy cases, Qwen matched the policy 12, 8 and 8 times across three executions. Six answers varied despite the fixed seed. Replaying the evidence guard blocked every unsupported proposal but missed two to five valid inspections per run. The rule alone matched its specification on all 16 cases. The model's effect on human decision quality is still unknown. See [predictions and outage results](experiments/DIAGNOSTIC_REVIEW.md) and the [engineering assessment](docs/PORTFOLIO_REVIEW.md).
 
 From a checkout with Python 3.12, verify the saved dashboard, recompute detector totals and rescore the two prompt variants without installing dependencies or calling a model.
 

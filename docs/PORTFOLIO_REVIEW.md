@@ -40,6 +40,8 @@ Ordered by expected value to an engineering reviewer, adjusted for effort and pr
 
 ## What would change the verdict
 
+The first repeat of the fixed diagnostic challenge changed six of sixteen current-prompt decisions. The recorded model digest, seed, input and prompt hashes matched. This makes a single accuracy number a poor basis for approving the model. See the [repeat analysis](../experiments/DIAGNOSTIC_REVIEW.md#repeatability).
+
 A useful next result would show whether engineers make better decisions faster after reading a model draft. A rule-only report may win once the model's latency and review cost are included. In the recorded Windows run, model-assisted investigations took 8.84–80.71 seconds. These three observations cannot support a latency percentile or a time-saved claim.
 
 Keep predictive alerts disconnected from paging. The public CPU study found 14/15 labelled events with Isolation Forest but also 720 unmatched alarm episodes. Unmatched episodes can include missing labels. They still represent a triage burden. Do not tune against that scored segment or infer operational precision from the three checkout faults.

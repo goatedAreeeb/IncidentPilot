@@ -4,10 +4,20 @@ import json
 import unittest
 from copy import deepcopy
 
-from benchmarks.review import ROOT, verify_decisions, verify_snapshot
+from benchmarks.review import ROOT, compare_runs, verify_decisions, verify_snapshot
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_repeats_identify_case_level_disagreement(self):
+        original = json.loads((ROOT / "decision-v1.json").read_text(encoding="utf8"))
+        repeats = json.loads((ROOT / "decision-repeats-v1.json").read_text(encoding="utf8"))
+        self.assertEqual(compare_runs([original, repeats[0]])["current"], [5, 8, 9, 12, 13, 16])
+        self.assertGreaterEqual(len(compare_runs([original, *repeats])["current"]), 6)
+        with self.assertRaises(ValueError):
+            compare_runs([original, original])
+        with self.assertRaises(ValueError):
+            compare_runs([original, repeats[0] | {"strands": "changed"}])
+
     def test_dashboard_matches_pinned_data_and_current_assets(self):
         page = (ROOT / "checkout-review.html").read_text(encoding="utf8")
         view = verify_snapshot(page)
